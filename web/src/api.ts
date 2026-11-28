@@ -27,6 +27,12 @@ export type Meta = {
 export type Uploaded = { id: string; url: string; mime: string; name: string; size: number; format: string }
 export type Artist = { id: number; name: string; handle: string | null; bio: string; avatar_url: string | null; posts_count: number; works_count: number; followers: number; following: number; is_following: boolean }
 
+export type Me = { id: number; name: string; handle: string | null; bio: string; avatar_url: string | null }
+export type Post = {
+  id: number; user_id: number; title: string; caption: string; category: string | null; image_url: string; ratio: string; created_at: string
+  artist_name: string; handle: string | null; avatar_url: string | null; likes: number; comments: number; liked: boolean; saved: boolean
+}
+
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message) } }
 
 function headers(json: boolean): Record<string, string> {
@@ -75,7 +81,18 @@ export const api = {
   deleteChapter: (id: string | number) => req<{ ok: true }>(`/chapters/${id}`, 'DELETE'),
   artist: (id: string | number) => req<Artist>(`/artists/${id}`),
   follow: (id: number) => req<{ following: boolean; followers: number }>(`/artists/${id}/follow`, 'POST'),
-  me: () => req<{ id: number; name: string }>('/me'),
+  me: () => req<Me>('/me'),
+  updateMe: (b: { name?: string; bio?: string; avatar_file_id?: string | null }) => req<Me>('/me', 'PATCH', b),
+  artists: (q?: string) => req<Artist[]>('/artists' + qs({ q })),
+  posts: (f: { cat?: string; q?: string; user?: string | number; saved?: string } = {}) => req<Post[]>('/posts' + qs(f)),
+  post: (id: string | number) => req<Post>(`/posts/${id}`),
+  createPost: (b: { title: string; caption?: string; category?: string | null; ratio?: string; image_file_id: string }) => req<{ id: number }>('/posts', 'POST', b),
+  deletePost: (id: number) => req<{ ok: true }>(`/posts/${id}`, 'DELETE'),
+  likePost: (id: number) => req<{ liked: boolean; count: number }>(`/posts/${id}/like`, 'POST'),
+  savePost: (id: number) => req<{ saved: boolean; count: number }>(`/posts/${id}/save`, 'POST'),
+  postComments: (id: number) => req<Comment[]>(`/posts/${id}/comments`),
+  addPostComment: (id: number, body: string) => req<Comment>(`/posts/${id}/comments`, 'POST', { body }),
+  deletePostComment: (id: number, cid: number) => req<{ ok: true }>(`/posts/${id}/comments/${cid}`, 'DELETE'),
   upload: (file: File, maxMb: number) => {
     if (file.size > maxMb * 1024 * 1024) return Promise.reject(new ApiError(413, `Fichier trop lourd (max ${maxMb} Mo)`))
     const f = new FormData(); f.append('file', file)
