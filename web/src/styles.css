@@ -58,3 +58,52 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
   .msgs .thread{display:flex}.msgs.open .msg-list{display:block}.msg-list{border-right:1px solid var(--card)}.back-m{display:none}
   .grid2{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ───────── Écrits (poèmes, textes, livres) ───────── */
+.nav-item{flex:1;min-width:0;width:auto}
+.wrap{flex-wrap:wrap}.err{color:var(--rose);padding:4px 8px}.block{display:block}
+.area{display:block;width:calc(100% - 8px);margin:0 4px 8px;min-height:110px;border-radius:14px;border:0;background:var(--surface);padding:12px 14px;outline:0;resize:vertical;font:inherit;line-height:1.5;color:inherit}
+.area.tall{min-height:280px}
+.choice{display:flex;align-items:center;gap:16px;padding:18px}.choice .plus{font-size:30px}
+.cover{display:block;width:84px;flex:none;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--card)}
+.cover.big{width:min(55%,220px);margin:0 auto 14px;border-radius:14px;box-shadow:0 10px 30px #0008}
+.cover-ph{display:grid;place-items:center;padding:6px;text-align:center;overflow:hidden}
+.cover-ph span{font-size:12px;font-weight:600;line-height:1.2;word-break:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cover.big.cover-ph span{font-size:20px}
+.wcard{display:block}
+.wcard.book{display:flex;gap:12px;align-items:flex-start}
+.wbody{min-width:0}.wchips{flex-wrap:wrap;gap:6px;margin-bottom:6px!important}
+.wtitle{display:block;font-size:17px;margin-bottom:2px}
+.wexcerpt{margin:2px 0 6px;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wcard.poem{padding:16px 18px;border:1px solid #ffffff14}
+.wpoem{white-space:pre-wrap;margin:6px 0 10px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.chip-t{background:#ffffff26;color:inherit}
+.reader-card{border-radius:22px;padding:28px 22px;margin-bottom:12px}
+.reader-card h2{margin:0 0 6px;font-size:28px;line-height:1.15}
+.poem-cover{width:100%;border-radius:14px;margin-bottom:16px;max-height:320px;object-fit:cover}
+.genre-tag{display:inline-block;border:1px solid;border-radius:99px;padding:2px 10px;margin-bottom:14px;opacity:.85}
+.body-text{white-space:pre-wrap;line-height:1.7;font-size:18px;overflow-wrap:anywhere}
+.book-head{border-radius:22px;padding:24px 16px 18px;text-align:center;margin-bottom:8px}
+.book-head h2{margin:0 0 8px;font-size:26px}
+.synopsis{white-space:pre-wrap;line-height:1.5}
+.chap{padding:12px 16px;margin-bottom:8px}
+.reader{margin:0 -12px;padding:0 20px 40px;min-height:100vh}
+.reader-bar{position:sticky;top:0;display:flex;align-items:center;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;margin:0 -20px 12px;padding-left:12px;padding-right:12px;background:inherit;backdrop-filter:blur(8px);z-index:5}
+.reader-bar .icon{color:inherit}
+.reader h2{font-size:28px;margin:4px 0 20px;line-height:1.2}
+.reader-nav{display:flex;justify-content:space-between;margin-top:36px}
+.themepicker{margin:8px 0}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 4px 10px}
+.preset{border:2px solid transparent;border-radius:14px;padding:8px 2px;cursor:pointer;display:grid;place-items:center;gap:2px;font:inherit;text-align:center}
+.preset span{font-size:22px;font-weight:600}.preset small{font-size:11px}
+.preset.on{border-color:var(--citron)}
+.colors{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:0 4px 10px}
+.colors label{display:grid;gap:4px;font-size:12px;color:var(--sec);justify-items:center}
+.colors input[type=color]{width:46px;height:36px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.themed-preview{border-radius:18px;padding:18px;margin:4px 4px 8px}
+.themed-preview h3{margin:0 0 8px;font-size:22px}.themed-preview p{margin:0;white-space:pre-wrap;line-height:1.5}
+.cover-drop img{width:100%;max-height:360px;object-fit:contain}.cover-drop.short{min-height:120px}
+.comment{align-items:flex-start;padding:8px 4px}.ctext{margin:2px 0 0;overflow-wrap:anywhere}
+.comments .composer{padding-left:0;padding-right:0}
+.themepicker .tabs,.comments{margin-bottom:6px}
+.comments .composer input,.composer input{min-width:0}.comments .composer{padding-right:0}

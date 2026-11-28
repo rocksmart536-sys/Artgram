@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
-const tabs: [string, string, string][] = [['/', '⌂', 'Accueil'], ['/artistes', '✎', 'Artistes'], ['/tutoriels', '▤', 'Tutoriels'], ['/profil', '☺', 'Profil']]
+const tabs: [string, string, string][] = [['/', '⌂', 'Accueil'], ['/artistes', '✎', 'Artistes'], ['/ecrits', '📖', 'Écrits'], ['/tutoriels', '▤', 'Tutos'], ['/profil', '☺', 'Profil']]
 const Item = ([to, ic, label]: [string, string, string]) => (
   <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => 'nav-item' + (isActive ? ' on' : '')}>
     <span>{ic}</span><small>{label}</small>
@@ -11,7 +11,7 @@ export default function Layout() {
       <main className="page"><Outlet /></main>
       <nav className="bottom-nav">
         {tabs.slice(0, 2).map(Item)}
-        <Link to="/nouvelle-publication" className="publish" aria-label="Publier">+</Link>
+        <Link to="/publier" className="publish" aria-label="Publier">+</Link>
         {tabs.slice(2).map(Item)}
       </nav>
     </div>
