@@ -7,6 +7,9 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_url  TEXT,
   created_at  TIMESTAMPTZ DEFAULT now()
 );
+-- Dernier nom reçu de Telegram : permet de savoir si l'utilisateur a personnalisé son nom
+ALTER TABLE users ADD COLUMN IF NOT EXISTS tg_name TEXT;
+
 CREATE TABLE IF NOT EXISTS posts (
   id         BIGSERIAL PRIMARY KEY,
   user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

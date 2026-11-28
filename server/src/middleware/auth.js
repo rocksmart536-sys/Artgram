@@ -25,11 +25,22 @@ export async function auth(req, res, next) {
       tg = verify(req.get('x-init-data') || '')
     }
     if (!tg) return res.status(401).json({ error: 'unauthorized' })
+    // Synchronise le profil avec Telegram à chaque connexion :
+    //  - @pseudo : toujours celui de Telegram
+    //  - nom : celui de Telegram, sauf si l'utilisateur l'a modifié lui-même dans l'app
+    //  - photo : celle de Telegram, sauf si l'utilisateur a envoyé sa propre photo (/api/files/…)
+    const name = [tg.first_name, tg.last_name].filter(Boolean).join(' ').slice(0, 60) || 'Artiste'
+    const handle = tg.username ? '@' + tg.username : null
+    const photo = typeof tg.photo_url === 'string' && /^https:\/\//.test(tg.photo_url) && tg.photo_url.length <= 500 ? tg.photo_url : null
     const { rows } = await pool.query(
-      `INSERT INTO users (telegram_id, name, handle) VALUES ($1,$2,$3)
-       ON CONFLICT (telegram_id) DO UPDATE SET handle = EXCLUDED.handle
+      `INSERT INTO users (telegram_id, name, tg_name, handle, avatar_url) VALUES ($1,$2,$2,$3,$4)
+       ON CONFLICT (telegram_id) DO UPDATE SET
+         name       = CASE WHEN users.tg_name IS NULL OR users.name = users.tg_name THEN EXCLUDED.name ELSE users.name END,
+         tg_name    = EXCLUDED.tg_name,
+         handle     = EXCLUDED.handle,
+         avatar_url = CASE WHEN users.avatar_url LIKE '/api/files/%' THEN users.avatar_url ELSE EXCLUDED.avatar_url END
        RETURNING *`,
-      [tg.id, [tg.first_name, tg.last_name].filter(Boolean).join(' ') || 'Artiste', tg.username ? '@' + tg.username : null]
+      [tg.id, name, handle, photo]
     )
     req.user = rows[0]
     next()

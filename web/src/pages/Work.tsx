@@ -31,7 +31,7 @@ export default function WorkPage() {
 
   const author = (
     <div className="row between pad">
-      <Link to={`/artiste/${w.user_id}`} className="row"><Avatar hue={285} src={w.author_avatar ?? undefined} /><div><b>{w.author_name}</b><small className="muted block">{timeAgo(w.created_at)}</small></div></Link>
+      <Link to={`/artiste/${w.user_id}`} className="row"><Avatar src={w.author_avatar} name={w.author_name} /><div><b>{w.author_name}</b><small className="muted block">{timeAgo(w.created_at)}</small></div></Link>
       {!w.is_mine && <button className={'btn' + (following ? ' ghost' : '')} onClick={follow}>{following ? 'Abonné' : 'Suivre'}</button>}
     </div>
   )

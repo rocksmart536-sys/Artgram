@@ -1,55 +1,60 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { api } from '../api'
 import Art, { Avatar } from '../components/Art'
 import Tabs from '../components/Tabs'
 import TopBar from '../components/TopBar'
-import { artist, posts } from '../data'
-import { api } from '../api'
 import WorkCard from '../components/WorkCard'
 import { useLoad } from '../writing'
 
-function ProfileWorks({ user }: { user: string }) {
-  const { data, loading } = useLoad(() => api.works({ user }).catch(() => []), [user])
-  return (
-    <>
-      {user === 'me' && <Link to="/publier" className="btn wide">+ Publier un écrit</Link>}
-      {loading && !data && <p className="empty">Chargement…</p>}
-      {data?.map(w => <WorkCard key={w.id} work={w} />)}
-      {data && !data.length && <p className="empty">Aucun écrit pour l’instant.</p>}
-    </>
-  )
-}
+// Profil réel : nom, @pseudo et photo viennent de Telegram (synchronisés à chaque connexion).
+// /profil = mon profil ; /artiste/:id = le profil d'un autre utilisateur.
 export default function Profile() {
   const { id } = useParams()
-  const numeric = !!id && /^\d+$/.test(id)
-  const real = useLoad(() => (numeric ? api.artist(id!) : Promise.resolve(null)), [id])
-  const meId = useLoad(() => api.me().catch(() => null), [])
-  const mock = artist(id ?? 'leanime')
-  const r = real.data
-  const a = r ? { ...mock, id: String(r.id), name: r.name, handle: r.handle ?? '', bio: r.bio, src: r.avatar_url ?? undefined } : mock
-  const own = (!id || id === 'leanime') || (!!r && String(meId.data?.id) === String(r.id))
-  const [tab, setTab] = useState('Mes dessins')
+  const me = useLoad(() => api.me(), [])
+  const targetId = id ?? (me.data ? String(me.data.id) : null)
+  const real = useLoad(() => (targetId ? api.artist(targetId) : Promise.resolve(null)), [targetId])
+  const a = real.data
+  const own = !!a && me.data?.id === a.id
+  const [tab, setTab] = useState('Dessins')
   const [follow, setFollow] = useState(false)
-  useEffect(() => { if (r) setFollow(r.is_following) }, [r])
-  const toggleFollow = () => { if (r) api.follow(r.id).then(x => setFollow(x.following)).catch(() => {}); else setFollow(f => !f) }
-  const list = numeric ? [] : posts.filter(p => p.artist === a.id)
-  const shown = tab === 'Mes dessins' ? list : tab === 'Favoris' ? posts.slice(0, 3) : []
+  const [followers, setFollowers] = useState(0)
+  useEffect(() => { if (a) { setFollow(a.is_following); setFollowers(a.followers) } }, [a])
+  const toggleFollow = () => { if (a) api.follow(a.id).then(x => { setFollow(x.following); setFollowers(x.followers) }).catch(() => {}) }
+
+  const posts = useLoad(() => (a ? api.posts({ user: a.id }) : Promise.resolve([])), [a?.id])
+  const saved = useLoad(() => (own && tab === 'Favoris' ? api.posts({ saved: '1' }) : Promise.resolve([])), [own, tab])
+  const works = useLoad(() => (a && tab === 'Écrits' ? api.works({ user: own ? 'me' : a.id }).catch(() => []) : Promise.resolve([])), [a?.id, own, tab])
+
+  if (!a) {
+    const err = real.error ?? me.error
+    return (<><TopBar title="Profil" back={!!id} />{err ? <div className="empty big"><h2>Profil introuvable</h2><p>{err}</p></div> : <p className="empty">Chargement…</p>}</>)
+  }
+  const tabs = own ? ['Dessins', 'Écrits', 'Favoris'] : ['Dessins', 'Écrits']
+  const grid = (list: typeof posts.data) => (
+    <>
+      <div className="grid3">{list?.map(p => <Link key={p.id} to={`/publication/${p.id}`}><Art hue={285} src={p.image_url} ratio="115/139" round={10} /></Link>)}</div>
+      {list && !list.length && <p className="empty">{tab === 'Favoris' ? 'Aucun favori pour l’instant.' : own ? 'Vous n’avez encore rien publié.' : 'Aucune œuvre pour l’instant.'}</p>}
+    </>
+  )
   return (
     <>
       <TopBar title={own ? 'Profil' : a.name} back={!own} right={own ? <Link className="icon" to="/discussions">✉</Link> : undefined} />
       <div className="profile">
-        <Avatar hue={a.hue} src={a.src} />
-        {own ? <button className="btn dark">Modifier</button> : <button className={'btn' + (follow ? ' ghost' : '')} onClick={toggleFollow}>{follow ? 'Abonné' : 'Suivre'}</button>}
+        <Avatar src={a.avatar_url} name={a.name} />
+        {own ? <Link to="/nouvelle-publication" className="btn dark">+ Publier</Link> : <button className={'btn' + (follow ? ' ghost' : '')} onClick={toggleFollow}>{follow ? 'Abonné' : 'Suivre'}</button>}
       </div>
-      <div className="pad"><b>{a.name}</b><small className="muted block">{a.handle}</small></div>
-      {r
-        ? <div className="stats"><div><b>{r.posts_count + r.works_count}</b><small>Publications</small></div><div><b>{r.followers}</b><small>Abonnés</small></div><div><b>{r.following}</b><small>Abonnements</small></div></div>
-        : <div className="stats"><div><b>24</b><small>Publications</small></div><div><b>128,4k</b><small>Abonnés</small></div><div><b>39</b><small>Abonnements</small></div></div>}
-      <p className="pad">{a.bio}</p>
-      <Tabs items={['Mes dessins', 'Écrits', 'Commandes', 'Favoris']} value={tab} onChange={setTab} />
-      {tab === 'Écrits' ? <ProfileWorks user={numeric ? id! : own ? 'me' : 'none'} /> : tab === 'Commandes' ? <Link to="/commissions" className="btn wide">Voir mes commandes</Link> : (
-        <div className="grid3">{shown.map(p => <Link key={p.id} to={`/publication/${p.id}`}><Art hue={p.hue} src={p.src} ratio="115/139" round={10} /></Link>)}</div>
-      )}
+      <div className="pad"><b>{a.name}</b><small className="muted block">{a.handle ?? ''}</small></div>
+      <div className="stats"><div><b>{a.posts_count + a.works_count}</b><small>Publications</small></div><div><b>{followers}</b><small>Abonnés</small></div><div><b>{a.following}</b><small>Abonnements</small></div></div>
+      {a.bio && <p className="pad">{a.bio}</p>}
+      <Tabs items={tabs} value={tab} onChange={setTab} />
+      {tab === 'Écrits' ? (
+        <>
+          {own && <Link to="/publier" className="btn wide">+ Publier un écrit</Link>}
+          {works.data?.map(w => <WorkCard key={w.id} work={w} />)}
+          {works.data && !works.data.length && <p className="empty">Aucun écrit pour l’instant.</p>}
+        </>
+      ) : tab === 'Favoris' ? grid(saved.data) : grid(posts.data)}
     </>
   )
 }
