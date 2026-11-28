@@ -9,6 +9,12 @@ import Profile from './pages/Profile'
 import Post from './pages/Post'
 import NewPost from './pages/NewPost'
 import Notifications from './pages/Notifications'
+import Publish from './pages/Publish'
+import Writings from './pages/Writings'
+import WorkPage from './pages/Work'
+import NewWork from './pages/NewWork'
+import Reader from './pages/Reader'
+import ChapterEditor from './pages/ChapterEditor'
 
 export default function App() {
   return (
@@ -25,6 +31,14 @@ export default function App() {
         <Route path="/publication/:id" element={<Post />} />
         <Route path="/nouvelle-publication" element={<NewPost />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/publier" element={<Publish />} />
+        <Route path="/ecrits" element={<Writings />} />
+        <Route path="/ecrits/nouveau" element={<NewWork />} />
+        <Route path="/ecrits/chapitre/:cid/modifier" element={<ChapterEditor />} />
+        <Route path="/ecrits/:id" element={<WorkPage />} />
+        <Route path="/ecrits/:id/modifier" element={<NewWork />} />
+        <Route path="/ecrits/:id/chapitre/nouveau" element={<ChapterEditor />} />
+        <Route path="/ecrits/:id/lire/:cid" element={<Reader />} />
       </Route>
     </Routes>
   )
