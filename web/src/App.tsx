@@ -15,6 +15,7 @@ import WorkPage from './pages/Work'
 import NewWork from './pages/NewWork'
 import Reader from './pages/Reader'
 import ChapterEditor from './pages/ChapterEditor'
+import Settings from './pages/Settings'
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/discussions" element={<Messages />} />
         <Route path="/discussions/:id" element={<Messages />} />
         <Route path="/profil" element={<Profile />} />
+        <Route path="/parametres" element={<Settings />} />
         <Route path="/artiste/:id" element={<Profile />} />
         <Route path="/publication/:id" element={<Post />} />
         <Route path="/nouvelle-publication" element={<NewPost />} />

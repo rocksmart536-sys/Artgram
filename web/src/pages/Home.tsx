@@ -21,7 +21,7 @@ export default function Home() {
       >
         <h2>Bienvenue sur Artgram</h2>
         <Link to="/artistes" className="btn">Explorer</Link>
-        <div className="hero-links"><Link to="/notifications" className="icon">🔔</Link><Link to="/discussions" className="icon">✉</Link></div>
+        <div className="hero-links"><Link to="/notifications" className="icon">🔔</Link><Link to="/discussions" className="icon">✉</Link><Link to="/profil" className="icon" aria-label="Profil">☺</Link></div>
       </section>
       <label className="search"><input placeholder="Rechercher un dessin ou un artiste" value={q} onChange={e => setQ(e.target.value)} /><span>⌕</span></label>
       <Tabs items={categories} value={cat} onChange={setCat} />

@@ -28,7 +28,7 @@ export default function Profile() {
 
   if (!a) {
     const err = real.error ?? me.error
-    return (<><TopBar title="Profil" back={!!id} />{err ? <div className="empty big"><h2>Profil introuvable</h2><p>{err}</p></div> : <p className="empty">Chargement…</p>}</>)
+    return (<><TopBar title="Profil" back={!!id} profile={false} />{err ? <div className="empty big"><h2>Profil introuvable</h2><p>{err}</p></div> : <p className="empty">Chargement…</p>}</>)
   }
   const tabs = own ? ['Dessins', 'Écrits', 'Favoris'] : ['Dessins', 'Écrits']
   const grid = (list: typeof posts.data) => (
@@ -39,7 +39,7 @@ export default function Profile() {
   )
   return (
     <>
-      <TopBar title={own ? 'Profil' : a.name} back={!own} right={own ? <Link className="icon" to="/discussions">✉</Link> : undefined} />
+      <TopBar title={own ? 'Profil' : a.name} back={!own} profile={false} right={own ? <><Link className="icon" to="/discussions">✉</Link><Link className="icon" to="/parametres" aria-label="Paramètres">⚙</Link></> : undefined} />
       <div className="profile">
         <Avatar src={a.avatar_url} name={a.name} />
         {own ? <Link to="/nouvelle-publication" className="btn dark">+ Publier</Link> : <button className={'btn' + (follow ? ' ghost' : '')} onClick={toggleFollow}>{follow ? 'Abonné' : 'Suivre'}</button>}

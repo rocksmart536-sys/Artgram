@@ -9,7 +9,7 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
 .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art{display:block;width:100%;object-fit:cover;background:var(--surface)}.avatar{width:40px;flex:none}
 .profile .avatar{width:96px}
-.topbar{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 4px 12px;position:sticky;top:0;background:var(--bg);z-index:5}
+.topbar{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 4px 12px;position:sticky;top:0;background:rgba(11,10,20,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:5}
 .topbar h1{margin:0;font-size:22px}
 .icon{background:none;border:0;font-size:22px;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--sec)}
 .icon.liked{color:var(--rose)}.icon.saved{color:var(--citron)}
@@ -112,3 +112,13 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
 .handle-missing{font-style:italic}
 .people{display:flex;gap:14px;overflow-x:auto;padding:4px 12px 12px;scrollbar-width:none}.people::-webkit-scrollbar{display:none}
 .person{flex:none;width:72px;text-align:center;font-size:13px}.person .avatar{width:56px;height:56px;margin:0 auto 4px;font-size:22px}.person b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ───────── Arrière-plans défilants ───────── */
+.bg{position:fixed;inset:0;z-index:-1;background:var(--bg);overflow:hidden}
+.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,10,20,.55),rgba(11,10,20,.78))}
+.bg-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
+.bg-img.on{opacity:1}
+.bg-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.bg-thumb{aspect-ratio:3/4;border-radius:12px;border:2px solid transparent;background-size:cover;background-position:center;cursor:pointer;padding:0}
+.bg-thumb.on{border-color:var(--citron)}
+@media(prefers-reduced-motion:reduce){.bg-img{transition:none}}
