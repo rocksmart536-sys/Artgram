@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import Art, { Avatar } from '../components/Art'
 import Comments from '../components/Comments'
-import TopBar from '../components/TopBar'
-import { timeAgo, useLoad } from '../writing'
+import PageHead from '../components/PageHead'
+import { timeAgo } from '../lib/format'
+import { useLoad } from '../lib/useLoad'
 export default function Post() {
   const { id } = useParams()
   const nav = useNavigate()
@@ -14,19 +15,19 @@ export default function Post() {
   const [err, setErr] = useState('')
   const authorId = post?.user_id
   useEffect(() => { if (authorId) api.artist(authorId).then(a => setFollowing(a.is_following)).catch(() => {}) }, [authorId])
-  if (loading && !post) return <><TopBar title="Publication" back /><p className="empty">Chargement…</p></>
-  if (error || !post) return <><TopBar title="Publication" back /><div className="empty big"><h2>Introuvable</h2><p>{error}</p></div></>
+  if (loading && !post) return <><PageHead title="Publication" back /><p className="empty">Chargement…</p></>
+  if (error || !post) return <><PageHead title="Publication" back /><div className="empty big"><h2>Introuvable</h2><p>{error}</p></div></>
   const mine = me.data?.id === post.user_id
   const like = () => api.likePost(post.id).then(r => setData({ ...post, liked: r.liked, likes: r.count })).catch(e => setErr(e.message))
   const save = () => api.savePost(post.id).then(r => setData({ ...post, saved: r.saved })).catch(e => setErr(e.message))
   const follow = () => api.follow(post.user_id).then(r => setFollowing(r.following)).catch(e => setErr(e.message))
   const remove = async () => {
     if (!confirm('Supprimer cette publication ?')) return
-    try { await api.deletePost(post.id); nav('/profil', { replace: true }) } catch (e) { setErr((e as Error).message) }
+    try { await api.deletePost(post.id); nav('/hub', { replace: true }) } catch (e) { setErr((e as Error).message) }
   }
   return (
     <>
-      <TopBar title="Publication" back />
+      <PageHead title="Publication" back />
       <Art hue={285} src={post.image_url} ratio={post.ratio} />
       <div className="row between pad">
         <Link to={`/artiste/${post.user_id}`} className="row"><Avatar src={post.avatar_url} name={post.artist_name} /><div><b>{post.artist_name}</b><small className="muted block">{post.handle ? post.handle + ' · ' : ''}{timeAgo(post.created_at)}</small></div></Link>

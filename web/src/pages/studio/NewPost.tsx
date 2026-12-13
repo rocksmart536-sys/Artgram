@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../api'
-import Tabs from '../components/Tabs'
-import TopBar from '../components/TopBar'
-import { categories } from '../data'
+import { api } from '../../api'
+import Tabs from '../../components/Tabs'
+import PageHead from '../../components/PageHead'
+import AuthorGate from '../../components/AuthorGate'
+import { useLoad } from '../../lib/useLoad'
 
 const MAX_MB = 10
+const FALLBACK_CATS = ['Illustration', 'Croquis', 'Manga', 'Digital', 'Tradi', 'Graffiti', 'Colorisation']
 // Ratio d'affichage lu sur l'image, borné pour garder un fil homogène
 function ratioOf(img: HTMLImageElement) {
   const r = Math.min(1.8, Math.max(0.6, img.naturalWidth / img.naturalHeight || 1))
@@ -19,7 +21,9 @@ export default function NewPost() {
   const [ratio, setRatio] = useState('1/1')
   const [title, setTitle] = useState('')
   const [cap, setCap] = useState('')
-  const [cat, setCat] = useState(categories[1])
+  const meta = useLoad(() => api.meta(), [])
+  const cats = meta.data?.postCategories ?? FALLBACK_CATS
+  const [cat, setCat] = useState('Croquis')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const pick = (f?: File) => {
@@ -43,8 +47,8 @@ export default function NewPost() {
     } catch (e) { setErr((e as Error).message); setBusy(false) }
   }
   return (
-    <>
-      <TopBar title="Nouvelle publication" back right={<button className="btn" disabled={!file || !title.trim() || busy} onClick={publish}>{busy ? 'Envoi…' : 'Publier'}</button>} />
+    <AuthorGate sector="drawing" title="Nouveau dessin">
+      <PageHead title="Nouveau dessin" back right={<button className="btn" disabled={!file || !title.trim() || busy} onClick={publish}>{busy ? 'Envoi…' : 'Publier'}</button>} />
       <label className="drop">
         {preview ? <img src={preview} alt="Aperçu" /> : <><span className="plus">🖼</span><b>Ajouter une image</b><small className="muted">PNG, JPG ou WebP · {MAX_MB} Mo max</small></>}
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={e => pick(e.target.files?.[0])} />
@@ -52,8 +56,8 @@ export default function NewPost() {
       <input className="field" placeholder="Titre" maxLength={120} value={title} onChange={e => setTitle(e.target.value)} />
       <input className="field" placeholder="Ajoutez une légende" maxLength={2000} value={cap} onChange={e => setCap(e.target.value)} />
       <p className="pad"><b>Catégorie</b></p>
-      <Tabs items={categories.filter(c => c !== 'Tous')} value={cat} onChange={setCat} />
+      <Tabs items={cats} value={cat} onChange={setCat} />
       {err && <p className="err">{err}</p>}
-    </>
+    </AuthorGate>
   )
 }

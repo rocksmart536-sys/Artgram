@@ -2,10 +2,15 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import './styles.css'
+import { initTelegram } from './lib/telegram'
+import { applySettings } from './lib/settings'
+import './styles/tokens.css'
+import './styles/app.css'
+import './styles/panels.css'
+import './styles/studio.css'
 
-window.Telegram?.WebApp?.ready()
-window.Telegram?.WebApp?.expand()
+applySettings()
+initTelegram()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

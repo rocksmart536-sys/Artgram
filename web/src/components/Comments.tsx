@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Avatar } from './Art'
-import { timeAgo, useLoad } from '../writing'
+import { timeAgo } from '../lib/format'
+import { useLoad } from '../lib/useLoad'
 
 export default function Comments({ workId, ownerId, meId, onCount, target = 'work' }: { workId: number; ownerId: number; meId: number | null; onCount: (n: number) => void; target?: 'work' | 'post' }) {
   const isPost = target === 'post'
