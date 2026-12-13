@@ -4,10 +4,11 @@ import { notify } from '../lib/notify.js'
 
 const WELCOME =
   '🎨 Bienvenue sur Artgram !\n\n' +
-  'Lis des mangas et des livres, découvre des dessins et des poèmes, apprends avec des tutos.\n\n' +
-  '📖 Les chapitres sortent jour après jour : tu es prévenu à chaque nouvelle sortie\n' +
-  '❤️ Like, 💬 commente et suis tes auteurs préférés\n' +
-  '✍️ Deviens auteur pour publier tes mangas, dessins, livres ou poèmes\n\n' +
+  'La plateforme des créateurs de manga, de livres et de dessins.\n\n' +
+  '📖 Lire : des mangas et des livres, chapitre après chapitre, avec une notification à chaque sortie\n' +
+  '🎨 Hub : dessins, croquis et poèmes que chacun peut aimer et commenter\n' +
+  '🎓 Tutos : des vidéos pour apprendre à dessiner et à écrire\n' +
+  '✍️ Auteur : publie tes mangas et tes livres, gratuitement\n\n' +
   'Appuie sur « Ouvrir Artgram » pour commencer.'
 
 export function startBot() {
