@@ -123,7 +123,7 @@ export default function SettingsScreen({ onClose }: { onClose: () => void }) {
           </Section_>
 
           <Section_ icon={<PaletteIcon />} title="Apparence">
-            <Switch on={s.bg} onChange={v => set({ bg: v })} title="Fond d’écran animé" hint="Illustrations en arrière-plan, ou une seule image fixe. Désactivé par défaut." />
+            <Switch on={s.bg} onChange={v => set({ bg: v })} title="Fond d’écran animé" hint="Les illustrations défilent en arrière-plan, ou tu en gardes une seule." />
             {s.bg && (
               <>
                 {pickRow('dessin', 'bgPickDessin')}
@@ -181,6 +181,7 @@ export default function SettingsScreen({ onClose }: { onClose: () => void }) {
           </Section_>
 
           <Section_ icon={<InfoIcon />} title="À propos">
+            <Row title="À quoi sert Artgram ?" hint="Revoir la présentation de l’application." onClick={() => { haptic(); open('tour') }}><ChevronIcon /></Row>
             <Row title="Artgram"><span className="st-val">Version {VERSION}</span></Row>
           </Section_>
           <p className="ab-foot muted">Fait avec soin par l’équipe Artgram.</p>

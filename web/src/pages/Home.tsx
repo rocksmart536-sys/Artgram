@@ -24,8 +24,8 @@ export default function Home() {
       <section className="hero">
         <img src="/logo.png" alt="" />
         <div>
-          <h2>Lis, dessine, écris.</h2>
-          <p>Mangas, livres, poèmes et tutos, chapitre après chapitre.</p>
+          <h2>La plateforme des créateurs</h2>
+          <p>Lis des mangas et des livres chapitre par chapitre, publie tes œuvres, partage tes dessins et apprends avec des tutos.</p>
           <Link to="/lire" className="btn sm">Commencer à lire</Link>
         </div>
       </section>

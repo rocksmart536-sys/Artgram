@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { Sector } from '../api'
 
 /** Écrans plein format ouverts par-dessus l'app : paramètres, notifications, service, devenir auteur, conditions. */
-export type Panel = 'settings' | 'notifs' | 'support' | 'author' | 'rules' | null
+export type Panel = 'settings' | 'notifs' | 'support' | 'author' | 'rules' | 'tour' | null
 type PanelApi = { panel: Panel; open: (p: Exclude<Panel, null>) => void; close: () => void; authorFor: Sector[]; becomeAuthor: (sectors?: Sector[]) => void }
 
 const PanelContext = createContext<PanelApi>({ panel: null, open: () => {}, close: () => {}, authorFor: [], becomeAuthor: () => {} })

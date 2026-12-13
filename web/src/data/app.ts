@@ -12,6 +12,7 @@ export const BG: Record<Section, string[]> = {
 export const SECTION_LABEL: Record<Section, string> = { dessin: 'Dessin et manga', poesie: 'Écrits' }
 
 export const FAQ: [string, string][] = [
+  ['À quoi sert Artgram ?', 'Artgram est la plateforme des créateurs de manga, de livres et de dessins. On y lit des séries chapitre par chapitre, on publie ses œuvres, on partage dessins et poèmes dans le Hub, et les auteurs publient des tutos vidéo.'],
   ['Comment publier un manga, un dessin ou un livre ?', 'Ouvre l’onglet Profil puis « Devenir auteur » : choisis ton secteur (dessin et manga, livres et poèmes), accepte les conditions, puis ouvre « Mon studio ».'],
   ['Comment publier un chapitre chaque jour ?', 'Dans ton studio, ajoute un chapitre et choisis « Programmer » : indique le jour et l’heure de sortie. Tes lecteurs sont prévenus automatiquement à la sortie.'],
   ['Comment être prévenu des nouveaux chapitres ?', 'Suis l’auteur ou ajoute la série à ta bibliothèque (bouton « Bibliothèque » sur la page de la série). Les notifications se règlent dans Paramètres.'],

@@ -1,29 +1,18 @@
 import { api } from '../api'
 import { useMe } from '../lib/me'
-import { haptic } from '../lib/telegram'
+import { usePanels } from '../lib/panels'
 import Portal from './Portal'
+import Tour from './Tour'
 
-/** Petit message de bienvenue, affiché une seule fois : à la première ouverture de l'app. */
+/** À la toute première ouverture : présentation de l'application (une seule fois par compte). */
 export default function WelcomeGate() {
   const { me, setMe } = useMe()
+  const { becomeAuthor } = usePanels()
   if (!me || me.welcomed) return null
-  const close = () => { haptic(); setMe({ ...me, welcomed: true }); void api.markWelcomed().catch(() => {}) }
-  return (
-    <Portal>
-      <div className="wl" role="dialog" aria-modal="true" aria-labelledby="wl-title">
-        <div className="wl-card">
-          <img className="wl-logo" src="/logo.png" alt="" />
-          <h2 id="wl-title">Bienvenue sur Artgram 🎨</h2>
-          <p className="muted">Mangas, dessins, livres, poèmes et tutos : tout est ici, gratuitement.</p>
-          <ul className="wl-list">
-            <li><span aria-hidden="true">📖</span> Lis des mangas et des livres, chapitre après chapitre</li>
-            <li><span aria-hidden="true">🔔</span> Sois prévenu à chaque nouveau chapitre</li>
-            <li><span aria-hidden="true">❤️</span> Like, commente et suis tes auteurs préférés</li>
-            <li><span aria-hidden="true">✍️</span> Deviens auteur pour publier tes œuvres</li>
-          </ul>
-          <button className="st-btn st-btn-primary" onClick={close} autoFocus>C’est parti</button>
-        </div>
-      </div>
-    </Portal>
-  )
+  const done = (author: boolean) => {
+    setMe({ ...me, welcomed: true })
+    void api.markWelcomed().catch(() => {})
+    if (author) becomeAuthor()
+  }
+  return <Portal><Tour onDone={done} /></Portal>
 }

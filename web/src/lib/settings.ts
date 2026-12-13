@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 /** Réglages locaux, stockés sur l'appareil. */
 export type Settings = {
+  v: number                // version des réglages (pour les migrer)
   haptics: boolean
   calm: boolean            // réduit les animations
   readerSize: number       // taille du texte des livres (px)
@@ -17,8 +18,8 @@ export type Settings = {
 }
 
 export const DEFAULTS: Settings = {
-  haptics: true, calm: false, readerSize: 18, mangaFit: 'fit', mangaMode: 'scroll', remember: true,
-  bg: false, bgEvery: 8, bgPickDessin: -1, bgPickPoesie: -1, bgDim: 0.82, bgBlur: 4,
+  v: 2, haptics: true, calm: false, readerSize: 18, mangaFit: 'fit', mangaMode: 'scroll', remember: true,
+  bg: true, bgEvery: 8, bgPickDessin: -1, bgPickPoesie: -1, bgDim: 0.68, bgBlur: 2,
 }
 
 const KEY = 'artgram:settings'
@@ -26,7 +27,8 @@ const KEY = 'artgram:settings'
 function read(): Settings {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Settings> | null
-    if (saved) return { ...DEFAULTS, ...saved }
+    // Réglages d'une ancienne version : on garde les choix de l'utilisateur, mais le fond d'écran animé revient (il avait été coupé par erreur)
+    if (saved) return saved.v === DEFAULTS.v ? { ...DEFAULTS, ...saved } : { ...DEFAULTS, ...saved, v: DEFAULTS.v, bg: true, bgDim: DEFAULTS.bgDim, bgBlur: DEFAULTS.bgBlur }
     // Première ouverture avec cette version : on reprend l'ancien choix de fond et de taille de texte
     const old = JSON.parse(localStorage.getItem('artgram.bg') ?? '{}') as { dessin?: number | null; poesie?: number | null }
     const size = Number(localStorage.getItem('artgram.readerSize'))

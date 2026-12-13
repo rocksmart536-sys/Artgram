@@ -567,3 +567,20 @@
 .st-picks.cols .st-pick span { font-size: 11px; }
 .when { display: grid; gap: 4px; margin: 10px 4px 0; }
 .when .field { width: 100%; margin: 0; }
+
+/* ───── Présentation de l'application ───── */
+.tour { position: relative; text-align: center; max-width: 380px; }
+.tour-skip { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer; }
+.tour-art { height: 110px; display: grid; place-items: center; margin: 8px 0 12px; }
+.tour-art img { width: 96px; height: 96px; border-radius: 24px; box-shadow: var(--shadow); }
+.tour-art span { font-size: 64px; line-height: 1; }
+.tour h2 { margin: 0 0 8px; font-size: 22px; }
+.tour-text { margin: 0 0 18px; color: var(--text-dim); font-size: 15px; line-height: 1.5; min-height: 92px; }
+.tour-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.tour-dots button { width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0; background: var(--surface-3); cursor: pointer; transition: width .2s var(--ease), background .2s; }
+.tour-dots button.on { width: 22px; background: var(--accent); }
+.tour-actions { display: grid; gap: 8px; }
+
+/* Valeur à droite d'une ligne de paramètres (ex. type de compte) : ne comprime plus le titre */
+.st-row .st-val { flex: none; max-width: 55%; text-align: right; line-height: 1.3; }
+button.st-row:hover { background: var(--st-surface); }
