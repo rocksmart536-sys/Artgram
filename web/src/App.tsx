@@ -1,47 +1,57 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
-import Artists from './pages/Artists'
-import Commissions from './pages/Commissions'
+import Hub from './pages/Hub'
+import Read from './pages/Read'
 import Tutorials from './pages/Tutorials'
-import Messages from './pages/Messages'
+import Tutorial from './pages/Tutorial'
 import Profile from './pages/Profile'
 import Post from './pages/Post'
-import NewPost from './pages/NewPost'
-import Notifications from './pages/Notifications'
-import Publish from './pages/Publish'
-import Writings from './pages/Writings'
-import WorkPage from './pages/Work'
-import NewWork from './pages/NewWork'
+import Series from './pages/Series'
 import Reader from './pages/Reader'
-import ChapterEditor from './pages/ChapterEditor'
-import Settings from './pages/Settings'
+import OneShot from './pages/OneShot'
+import Studio from './pages/studio/Studio'
+import NewPost from './pages/studio/NewPost'
+import OneShotEditor from './pages/studio/OneShotEditor'
+import SeriesEditor from './pages/studio/SeriesEditor'
+import ChapterEditor from './pages/studio/ChapterEditor'
+import NewTutorial from './pages/studio/NewTutorial'
+import { MeProvider } from './lib/me'
+import { PanelProvider } from './lib/panels'
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/artistes" element={<Artists />} />
-        <Route path="/commissions" element={<Commissions />} />
-        <Route path="/tutoriels" element={<Tutorials />} />
-        <Route path="/discussions" element={<Messages />} />
-        <Route path="/discussions/:id" element={<Messages />} />
-        <Route path="/profil" element={<Profile />} />
-        <Route path="/parametres" element={<Settings />} />
-        <Route path="/artiste/:id" element={<Profile />} />
-        <Route path="/publication/:id" element={<Post />} />
-        <Route path="/nouvelle-publication" element={<NewPost />} />
-        <Route path="/notifications" element={<Notifications />} />
-        <Route path="/publier" element={<Publish />} />
-        <Route path="/ecrits" element={<Writings />} />
-        <Route path="/ecrits/nouveau" element={<NewWork />} />
-        <Route path="/ecrits/chapitre/:cid/modifier" element={<ChapterEditor />} />
-        <Route path="/ecrits/:id" element={<WorkPage />} />
-        <Route path="/ecrits/:id/modifier" element={<NewWork />} />
-        <Route path="/ecrits/:id/chapitre/nouveau" element={<ChapterEditor />} />
-        <Route path="/ecrits/:id/lire/:cid" element={<Reader />} />
-      </Route>
-    </Routes>
+    <MeProvider>
+      <PanelProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            {/* Onglets */}
+            <Route path="/" element={<Home />} />
+            <Route path="/hub" element={<Hub />} />
+            <Route path="/lire" element={<Read />} />
+            <Route path="/tutos" element={<Tutorials />} />
+            <Route path="/profil" element={<Profile />} />
+            {/* Lecture */}
+            <Route path="/artiste/:id" element={<Profile />} />
+            <Route path="/serie/:id" element={<Series />} />
+            <Route path="/serie/:id/lire/:cid" element={<Reader />} />
+            <Route path="/ecrit/:id" element={<OneShot />} />
+            <Route path="/publication/:id" element={<Post />} />
+            <Route path="/tuto/:id" element={<Tutorial />} />
+            {/* Studio des auteurs */}
+            <Route path="/studio" element={<Studio />} />
+            <Route path="/studio/dessin" element={<NewPost />} />
+            <Route path="/studio/ecrit" element={<OneShotEditor />} />
+            <Route path="/studio/ecrit/:id" element={<OneShotEditor />} />
+            <Route path="/studio/serie/nouvelle" element={<SeriesEditor />} />
+            <Route path="/studio/serie/:id/modifier" element={<SeriesEditor />} />
+            <Route path="/studio/serie/:id/chapitre/nouveau" element={<ChapterEditor />} />
+            <Route path="/studio/chapitre/:cid/modifier" element={<ChapterEditor />} />
+            <Route path="/studio/tuto" element={<NewTutorial />} />
+            <Route path="*" element={<div className="empty big"><h2>Page introuvable</h2></div>} />
+          </Route>
+        </Routes>
+      </PanelProvider>
+    </MeProvider>
   )
 }

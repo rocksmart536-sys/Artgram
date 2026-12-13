@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url'
 import api from './routes/api.js'
 import files from './routes/files.js'
 import { startBot } from './bot/bot.js'
+import { startScheduler } from './lib/scheduler.js'
 
 const app = express()
 app.use(express.json({ limit: '1mb' })) // chapitres jusqu'à 100 000 caractères
@@ -30,3 +31,4 @@ app.use((err, _req, res, _next) => {
 
 app.listen(process.env.PORT || 3000, () => console.log('Serveur prêt'))
 startBot()
+startScheduler() // publie les chapitres programmés (un par jour, etc.)

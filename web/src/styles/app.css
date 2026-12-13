@@ -1,4 +1,3 @@
-:root{--bg:#0b0a14;--surface:#1a1326;--card:#2f1f3f;--violet:#a855f7;--rose:#ff6ba7;--citron:#d9ff00;--text:#fdf9f6;--sec:#e7c8f0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
 a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
@@ -9,8 +8,8 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
 .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art{display:block;width:100%;object-fit:cover;background:var(--surface)}.avatar{width:40px;flex:none}
 .profile .avatar{width:96px}
-.topbar{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 4px 12px;position:sticky;top:0;background:rgba(11,10,20,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:5}
-.topbar h1{margin:0;font-size:22px}
+.page-head{display:flex;align-items:center;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 4px 12px;position:sticky;top:0;background:rgba(11,10,20,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:5}
+.page-head h1{margin:0;font-size:22px}
 .icon{background:none;border:0;font-size:22px;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--sec)}
 .icon.liked{color:var(--rose)}.icon.saved{color:var(--citron)}
 .btn{background:var(--violet);border:0;border-radius:14px;padding:10px 20px;font-weight:600;cursor:pointer;display:inline-block;text-align:center}
@@ -60,7 +59,6 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
 }
 
 /* ───────── Écrits (poèmes, textes, livres) ───────── */
-.nav-item{flex:1;min-width:0;width:auto}
 .wrap{flex-wrap:wrap}.err{color:var(--rose);padding:4px 8px}.block{display:block}
 .area{display:block;width:calc(100% - 8px);margin:0 4px 8px;min-height:110px;border-radius:14px;border:0;background:var(--surface);padding:12px 14px;outline:0;resize:vertical;font:inherit;line-height:1.5;color:inherit}
 .area.tall{min-height:280px}
@@ -113,12 +111,3 @@ a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
 .people{display:flex;gap:14px;overflow-x:auto;padding:4px 12px 12px;scrollbar-width:none}.people::-webkit-scrollbar{display:none}
 .person{flex:none;width:72px;text-align:center;font-size:13px}.person .avatar{width:56px;height:56px;margin:0 auto 4px;font-size:22px}.person b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ───────── Arrière-plans défilants ───────── */
-.bg{position:fixed;inset:0;z-index:-1;background:var(--bg);overflow:hidden}
-.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(11,10,20,.55),rgba(11,10,20,.78))}
-.bg-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
-.bg-img.on{opacity:1}
-.bg-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
-.bg-thumb{aspect-ratio:3/4;border-radius:12px;border:2px solid transparent;background-size:cover;background-position:center;cursor:pointer;padding:0}
-.bg-thumb.on{border-color:var(--citron)}
-@media(prefers-reduced-motion:reduce){.bg-img{transition:none}}

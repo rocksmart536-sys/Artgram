@@ -1,0 +1,46 @@
+/* Jetons de design : pour changer l'identité visuelle d'Artgram, modifier uniquement ce fichier.
+   Les noms --surface-2, --text-dim, --brand… sont ceux de Spotygram : les panneaux (paramètres, notifications,
+   conditions) partagent ainsi exactement la même structure, avec les couleurs d'Artgram. */
+:root {
+  --bg: #0b0a14;
+  --surface: #1a1326;
+  --card: #2f1f3f;
+  --violet: #a855f7;
+  --rose: #ff6ba7;
+  --citron: #d9ff00;
+  --text: #fdf9f6;
+  --sec: #e7c8f0;
+
+  --surface-2: #2a1d3b;
+  --text-dim: #c9aed4;
+  --accent: #c58bff;
+  --accent-soft: rgba(168, 85, 247, 0.16);
+  --brand: #a855f7;
+  --brand-2: #ff6ba7;
+  --line: rgba(231, 200, 240, 0.12);
+  --line-strong: rgba(231, 200, 240, 0.26);
+  --success: #3ddc97;
+  --danger: #ff5c7a;
+
+  --glass: rgba(26, 19, 38, 0.62);
+  --glass-strong: rgba(20, 14, 30, 0.82);
+  --glass-line: rgba(231, 200, 240, 0.16);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --st-surface: rgba(255, 255, 255, 0.05);
+  --st-surface-hi: rgba(255, 255, 255, 0.085);
+  --st-r: 16px;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --gap: 16px;
+  --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: 64px;
+  --content-max: 960px;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Playfair Display", Georgia, serif;
+
+  /* Réglages du fond d'écran (modifiés depuis Paramètres) */
+  --bg-dim: 0.62;
+  --bg-blur: 2px;
+}

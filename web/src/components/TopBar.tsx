@@ -1,14 +1,22 @@
-import { Link, useNavigate } from 'react-router-dom'
-import type { ReactNode } from 'react'
-export default function TopBar({ title, back, right, profile }: { title: string; back?: boolean; right?: ReactNode; profile?: boolean }) {
-  const nav = useNavigate()
+import { usePanels } from '../lib/panels'
+import { useNotifs } from '../lib/notifs'
+import { haptic } from '../lib/telegram'
+import { BellIcon, GearIcon } from './Icons'
+
+/** Barre du haut, sur toutes les pages : notifications et paramètres. */
+export default function TopBar() {
+  const { open } = usePanels()
+  const { unread } = useNotifs()
   return (
-    <header className="topbar">
-      {back && <button className="icon" aria-label="Retour" onClick={() => nav(-1)}>‹</button>}
-      <h1>{title}</h1>
-      <div className="grow" />
-      {right}
-      {(profile ?? !back) && <Link to="/profil" className="icon" aria-label="Profil">☺</Link>}
-    </header>
+    <div className="topbar">
+      <div className="topbar-brand"><img src="/icon.svg" alt="" width={28} height={28} /><span>Artgram</span></div>
+      <div className="topbar-actions">
+        <button className="topbar-btn" onClick={() => { haptic(); open('notifs') }} aria-label={unread ? `Notifications, ${unread} non lues` : 'Notifications'}>
+          <BellIcon />
+          {unread > 0 && <span className="topbar-badge">{unread > 9 ? '9+' : unread}</span>}
+        </button>
+        <button className="topbar-btn" onClick={() => { haptic(); open('settings') }} aria-label="Paramètres"><GearIcon /></button>
+      </div>
+    </div>
   )
 }

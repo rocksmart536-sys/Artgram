@@ -1,21 +1,23 @@
-import { NavLink, Outlet, Link } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import Background from './Background'
-const tabs: [string, string, string][] = [['/', '⌂', 'Accueil'], ['/artistes', '✎', 'Artistes'], ['/ecrits', '📖', 'Écrits'], ['/tutoriels', '▤', 'Tutos']]
-const Item = ([to, ic, label]: [string, string, string]) => (
-  <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => 'nav-item' + (isActive ? ' on' : '')}>
-    <span>{ic}</span><small>{label}</small>
-  </NavLink>
-)
+import TopBar from './TopBar'
+import Navigation from './Navigation'
+import Panels from './Panels'
+import WelcomeGate from './WelcomeGate'
+import DeepLink from './DeepLink'
+import { useNotifPolling } from '../lib/notifs'
+
 export default function Layout() {
+  useNotifPolling()
   return (
     <div className="app">
       <Background />
+      <DeepLink />
+      <TopBar />
       <main className="page"><Outlet /></main>
-      <nav className="bottom-nav">
-        {tabs.slice(0, 2).map(Item)}
-        <Link to="/publier" className="publish" aria-label="Publier">+</Link>
-        {tabs.slice(2).map(Item)}
-      </nav>
+      <Navigation />
+      <WelcomeGate />
+      <Panels />
     </div>
   )
 }

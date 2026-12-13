@@ -1,5 +1,5 @@
 import type { Meta, Theme } from '../api'
-import { themeStyle } from '../writing'
+import { themeStyle } from '../lib/theme'
 
 type Props = { meta: Meta; value: Theme; onChange: (t: Theme) => void; title: string; sample: string }
 

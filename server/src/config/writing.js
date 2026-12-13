@@ -5,7 +5,10 @@ export const MAX_DOC_MB = 20          // PDF / EPUB / DOCX / TXT
 export const MAX_IMAGE_MB = 10        // images (couvertures, dessins, avatars)
 export const MAX_DOC_BYTES = MAX_DOC_MB * 1024 * 1024
 export const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024
+export const MAX_VIDEO_MB = 40         // tutoriels vidéo (mp4 / webm)
+export const MAX_VIDEO_BYTES = MAX_VIDEO_MB * 1024 * 1024
 export const MAX_FILES_PER_WORK = 5
+export const MAX_PAGES_PER_CHAPTER = 80 // pages d'un chapitre de manga
 
 // ─── Types de fichiers acceptés (mime → format) + signature (magic bytes) ───
 export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
@@ -15,7 +18,8 @@ export const DOC_FORMATS = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
   'text/plain': 'txt',
 }
-export const ALLOWED_MIMES = [...IMAGE_MIMES, ...Object.keys(DOC_FORMATS)]
+export const VIDEO_MIMES = ['video/mp4', 'video/webm']
+export const ALLOWED_MIMES = [...IMAGE_MIMES, ...VIDEO_MIMES, ...Object.keys(DOC_FORMATS)]
 
 // Vérifie que le contenu correspond bien au type annoncé (le mime envoyé par le client n'est pas fiable).
 export function sniffMime(buf) {
@@ -27,12 +31,22 @@ export function sniffMime(buf) {
   if (ascii.startsWith('RIFF') && ascii.slice(8, 12) === 'WEBP') return 'image/webp'
   if (ascii.startsWith('%PDF-')) return 'application/pdf'
   if (ascii.startsWith('PK\x03\x04')) return 'application/zip' // epub / docx : affiné par l'extension
+  if (ascii.slice(4, 8) === 'ftyp') return 'video/mp4'
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'video/webm'
   return null
 }
 
-// ─── Écrits ───
-export const KINDS = ['poem', 'text', 'book']
-export const LIMITS = { title: 120, synopsis: 2000, poem: 20000, text: 100000, chapter: 100000, comment: 1000 }
+// ─── Contenus ───
+// Séries à chapitres : manga (pages dessinées) et book (texte, façon Wattpad). Pièces uniques : poem, text.
+export const KINDS = ['poem', 'text', 'book', 'manga']
+export const SERIES_KINDS = ['book', 'manga']
+// Secteur de publication requis pour chaque type : dessin (dessins, mangas) ou écriture (livres, poèmes, textes)
+export const kindSector = kind => (kind === 'manga' ? 'drawing' : 'writing')
+export const LIMITS = { title: 120, synopsis: 2000, poem: 20000, text: 100000, chapter: 100000, comment: 1000, tutorial: 3000 }
+
+export const POST_CATEGORIES = ['Illustration', 'Croquis', 'Manga', 'Digital', 'Tradi', 'Graffiti', 'Colorisation']
+export const TUTORIAL_CATEGORIES = ['Dessin', 'Manga', 'Colorisation', 'Anatomie', 'Digital Art', 'Écriture', 'Autre']
+export const MANGA_GENRES = ['Shonen', 'Seinen', 'Shojo', 'Action', 'Aventure', 'Fantasy', 'Romance', 'Comédie', 'Drame', 'Horreur', 'Slice of life', 'Science-fiction', 'Autre']
 
 export const GENRES = [
   'Poésie', 'Romance', 'Fantasy', 'Science-fiction', 'Thriller', 'Aventure', 'Drame',

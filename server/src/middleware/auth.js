@@ -46,3 +46,13 @@ export async function auth(req, res, next) {
     next()
   } catch (e) { next(e) }
 }
+
+// Réserve une route aux comptes auteurs.
+//   'drawing' : dessins, croquis, mangas   'writing' : livres, poèmes, textes   'any' : n'importe quel secteur (tutoriels)
+// Un compte lecteur reçoit 403 + code « author_required » : l'app lui propose alors de devenir auteur.
+export const requireSector = sector => (req, res, next) => {
+  const u = req.user
+  const ok = sector === 'drawing' ? u.author_drawing : sector === 'writing' ? u.author_writing : u.author_drawing || u.author_writing
+  if (ok) return next()
+  res.status(403).json({ error: 'Il faut un compte auteur pour publier. Devenez auteur depuis votre profil.', code: 'author_required' })
+}

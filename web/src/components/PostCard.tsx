@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, Post } from '../api'
 import Art, { Avatar } from './Art'
-import { timeAgo } from '../writing'
+import { timeAgo } from '../lib/format'
 export default function PostCard({ post }: { post: Post }) {
   const [liked, setLiked] = useState(post.liked)
   const [likes, setLikes] = useState(post.likes)
