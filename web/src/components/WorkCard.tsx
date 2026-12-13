@@ -19,6 +19,7 @@ export function SeriesCard({ work, studio = false }: { work: Work; studio?: bool
           <span className="chip">{kindLabel[work.kind]}</span>
           {work.genre && <span className="chip">{work.genre}</span>}
           {work.is_completed && <span className="chip ok">Terminé</span>}
+          {work.mature && <span className="chip warn">18+</span>}
           {!work.is_published && <span className="chip">Brouillon</span>}
         </div>
         <b className="wtitle">{work.title}</b>

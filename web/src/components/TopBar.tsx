@@ -9,7 +9,7 @@ export default function TopBar() {
   const { unread } = useNotifs()
   return (
     <div className="topbar">
-      <div className="topbar-brand"><img src="/icon.svg" alt="" width={28} height={28} /><span>Artgram</span></div>
+      <div className="topbar-brand"><img src="/logo.png" alt="" width={28} height={28} /><span>Artgram</span></div>
       <div className="topbar-actions">
         <button className="topbar-btn" onClick={() => { haptic(); open('notifs') }} aria-label={unread ? `Notifications, ${unread} non lues` : 'Notifications'}>
           <BellIcon />

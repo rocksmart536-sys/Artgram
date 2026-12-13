@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
+import MangaPages from '../components/MangaPages'
+import { RichText } from '../lib/richtext'
 import { saveProgress } from '../lib/progress'
 import { useSettings } from '../lib/settings'
 import { themeStyle } from '../lib/theme'
@@ -35,8 +37,9 @@ export default function Reader() {
         <button className="icon" aria-label="Agrandir le texte" onClick={() => set({ readerSize: Math.min(30, s.readerSize + 2) })}>A+</button></>}
     </header>
   )
-  const footer = (
+  const finish = (
     <>
+      {ch.author_note && <p className="author-note"><b>Note de l’auteur</b><br />{ch.author_note}</p>}
       <div className="row between reader-like">
         <button className={'btn' + (ch.liked ? '' : ' dark')} onClick={like}>{ch.liked ? '♥ Aimé' : '♡ J’aime'} · {num(ch.likes)}</button>
         <small style={{ opacity: .7 }}>👁 {num(ch.views)}</small>
@@ -54,11 +57,8 @@ export default function Reader() {
       <div className="reader manga" ref={top}>
         {bar}
         <h2 className="manga-title">{ch.title}</h2>
-        {!ch.is_published && <p className="chip">Brouillon : visible par vous seul</p>}
-        <div className={'pages' + (s.mangaFit === 'full' ? ' full' : '')}>
-          {ch.pages.map((src, i) => <img key={src} src={src} alt={`Page ${i + 1}`} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />)}
-        </div>
-        {footer}
+        {!ch.is_published && <p className="chip warn" style={{ margin: '0 16px 8px' }}>Brouillon : visible par vous seul</p>}
+        <MangaPages pages={ch.pages} mode={s.mangaMode} fit={s.mangaFit} end={<div className="manga-end">{finish}</div>} />
       </div>
     )
   }
@@ -67,8 +67,8 @@ export default function Reader() {
       {bar}
       <small style={{ opacity: 0.7 }}>Chapitre {ch.position}</small>
       <h2 style={{ color: ch.work.theme.accent }}>{ch.title}</h2>
-      <div className="body-text" style={{ fontSize: s.readerSize }}>{ch.content || 'Ce chapitre est vide.'}</div>
-      {footer}
+      {ch.content ? <RichText text={ch.content} fontSize={s.readerSize} /> : <p>Ce chapitre est vide.</p>}
+      {finish}
     </div>
   )
 }

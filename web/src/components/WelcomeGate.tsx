@@ -12,7 +12,7 @@ export default function WelcomeGate() {
     <Portal>
       <div className="wl" role="dialog" aria-modal="true" aria-labelledby="wl-title">
         <div className="wl-card">
-          <img className="wl-logo" src="/icon.svg" alt="" />
+          <img className="wl-logo" src="/logo.png" alt="" />
           <h2 id="wl-title">Bienvenue sur Artgram 🎨</h2>
           <p className="muted">Mangas, dessins, livres, poèmes et tutos : tout est ici, gratuitement.</p>
           <ul className="wl-list">

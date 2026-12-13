@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { wrap, HttpError, idParam, str, UUID_RE } from '../utils/http.js'
-import { LIMITS, MAX_PAGES_PER_CHAPTER, IMAGE_MIMES } from '../config/writing.js'
+import { LIMITS, LIMITS_EXTRA, MAX_PAGES_PER_CHAPTER, IMAGE_MIMES, countWords } from '../config/writing.js'
 import { toggle } from '../lib/interactions.js'
 import { notify, announceChapter, short } from '../lib/notify.js'
 import { visibleWork } from './works.js'
@@ -32,7 +32,7 @@ function readPublishing(b, creating) {
   throw new HttpError(400, 'publish doit valoir now, draft ou schedule')
 }
 
-async function cleanPages(db, list, userId) {
+async function cleanPages(db, list, userId, exceptChapter = null) {
   if (!Array.isArray(list) || !list.length) throw new HttpError(400, 'Ajoutez au moins une page.')
   if (list.length > MAX_PAGES_PER_CHAPTER) throw new HttpError(400, `maximum ${MAX_PAGES_PER_CHAPTER} pages par chapitre`)
   const ids = list.map(x => (typeof x === 'string' ? x : x?.file_id))
@@ -40,7 +40,18 @@ async function cleanPages(db, list, userId) {
   for (const id of ids) if (typeof id !== 'string' || !UUID_RE.test(id)) throw new HttpError(400, 'page invalide')
   const { rows } = await db.query('SELECT id, mime FROM files WHERE id = ANY($1::uuid[]) AND user_id = $2', [ids, userId])
   if (rows.length !== ids.length || rows.some(f => !IMAGE_MIMES.includes(f.mime))) throw new HttpError(400, 'Chaque page doit être une image que vous avez envoyée.')
+  // Une image ne peut servir qu'à un seul chapitre : supprimer un chapitre supprime ses pages
+  const { rowCount } = await db.query('SELECT 1 FROM chapter_pages WHERE file_id = ANY($1::uuid[]) AND chapter_id IS DISTINCT FROM $2::bigint', [ids, exceptChapter])
+  if (rowCount) throw new HttpError(400, 'Une de ces images est déjà utilisée dans un autre chapitre.')
   return ids
+}
+
+async function cleanThumb(db, id, userId) {
+  if (id == null || id === '') return null
+  if (typeof id !== 'string' || !UUID_RE.test(id)) throw new HttpError(400, 'miniature invalide')
+  const { rows } = await db.query('SELECT mime FROM files WHERE id = $1 AND user_id = $2', [id, userId])
+  if (!rows[0] || !IMAGE_MIMES.includes(rows[0].mime)) throw new HttpError(400, 'miniature introuvable ou format non accepté')
+  return id
 }
 
 async function ownWork(id, userId) {
@@ -60,20 +71,40 @@ workChapters.post('/', wrap(async (req, res) => {
   const pub = readPublishing(b, true)
   const content = work.kind === 'book' ? str(b.content ?? '', { field: 'texte', max: LIMITS.chapter, trim: false }) : ''
   if (work.kind === 'book' && pub.is_published !== false && !content.trim()) throw new HttpError(400, 'Le chapitre est vide.')
+  const note = str(b.author_note ?? '', { field: 'note de l’auteur', max: LIMITS_EXTRA.note })
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
     const pages = work.kind === 'manga' ? await cleanPages(client, b.pages, req.user.id) : []
+    const thumb = work.kind === 'manga' ? await cleanThumb(client, b.thumb_file_id, req.user.id) : null
     const { rows } = await client.query(
-      `INSERT INTO chapters (work_id, position, title, content, is_published, publish_at, published_at)
-       VALUES ($1, COALESCE((SELECT max(position) FROM chapters WHERE work_id = $1), 0) + 1, $2, $3, $4, $5, CASE WHEN $4 THEN now() END)
+      `INSERT INTO chapters (work_id, position, title, content, is_published, publish_at, published_at, author_note, thumb_file_id, word_count)
+       VALUES ($1, COALESCE((SELECT max(position) FROM chapters WHERE work_id = $1), 0) + 1, $2, $3, $4, $5, CASE WHEN $4 THEN now() END, $6, $7, $8)
        RETURNING id, position, is_published, publish_at`,
-      [work.id, title, content, pub.is_published, pub.publish_at])
+      [work.id, title, content, pub.is_published, pub.publish_at, note, thumb, countWords(content)])
     for (const [i, fid] of pages.entries()) await client.query('INSERT INTO chapter_pages (chapter_id, position, file_id) VALUES ($1,$2,$3)', [rows[0].id, i + 1, fid])
     await client.query('UPDATE works SET updated_at = now() WHERE id = $1', [work.id])
     await client.query('COMMIT')
     if (rows[0].is_published && work.is_published) announceChapter(rows[0].id)
     res.status(201).json(rows[0])
+  } catch (e) { await client.query('ROLLBACK'); throw e } finally { client.release() }
+}))
+
+// ─────────────── Réordonner les chapitres (table des matières) ───────────────
+// PUT /works/:id/chapters/order  { ids: [chapitre, chapitre, …] } : la liste complète, dans le nouvel ordre
+workChapters.put('/order', wrap(async (req, res) => {
+  const work = await ownWork(req.params.id, req.user.id)
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : []
+  const { rows } = await pool.query('SELECT id FROM chapters WHERE work_id = $1', [work.id])
+  const have = rows.map(r => String(r.id)).sort()
+  if (ids.length !== have.length || [...ids].sort().some((v, i) => v !== have[i])) throw new HttpError(400, 'La liste doit contenir tous les chapitres, une seule fois.')
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    for (const [i, id] of ids.entries()) await client.query('UPDATE chapters SET position = $2 WHERE id = $1 AND work_id = $3', [id, i + 1, work.id])
+    await client.query('UPDATE works SET updated_at = now() WHERE id = $1', [work.id])
+    await client.query('COMMIT')
+    res.json({ ok: true })
   } catch (e) { await client.query('ROLLBACK'); throw e } finally { client.release() }
 }))
 
@@ -107,7 +138,7 @@ chapters.get('/:id', wrap(async (req, res) => {
     [ch.work_id, ch.position, ch.id, mine, req.user.id])
   if (!mine && ch.is_published) await pool.query('UPDATE chapters SET views = views + 1 WHERE id = $1', [ch.id])
   res.json({
-    ...ch, views: ch.views + (!mine && ch.is_published ? 1 : 0), ...nav[0], pages: pages.map(p => p.url),
+    ...ch, thumb_url: ch.thumb_file_id ? '/api/files/' + ch.thumb_file_id : null, thumb_file_id: undefined, views: ch.views + (!mine && ch.is_published ? 1 : 0), ...nav[0], pages: pages.map(p => p.url),
     work: { id: work.id, title: work.title, kind: work.kind, theme: work.theme, author_id: work.user_id, author_name: work.author_name, is_mine: mine },
   })
 }))
@@ -138,6 +169,7 @@ chapters.patch('/:id', wrap(async (req, res) => {
   const b = req.body || {}
   const title = b.title !== undefined ? str(b.title, { field: 'titre du chapitre', min: 1, max: LIMITS.title }) : cur.title
   const content = b.content !== undefined && cur.kind === 'book' ? str(b.content, { field: 'texte', max: LIMITS.chapter, trim: false }) : cur.content
+  const note = b.author_note !== undefined ? str(b.author_note, { field: 'note de l’auteur', max: LIMITS_EXTRA.note }) : cur.author_note
   const pub = readPublishing(b, false)
   const becomesPublished = !!pub && pub.is_published && !cur.is_published
   const client = await pool.connect()
@@ -145,16 +177,22 @@ chapters.patch('/:id', wrap(async (req, res) => {
     await client.query('BEGIN')
     const orphans = []
     if (cur.kind === 'manga' && b.pages !== undefined) {
-      const pages = await cleanPages(client, b.pages, req.user.id)
+      const pages = await cleanPages(client, b.pages, req.user.id, cur.id)
       const { rows: old } = await client.query('SELECT file_id FROM chapter_pages WHERE chapter_id = $1', [cur.id])
       orphans.push(...old.map(o => o.file_id).filter(id => !pages.includes(id)))
       await client.query('DELETE FROM chapter_pages WHERE chapter_id = $1', [cur.id])
       for (const [i, fid] of pages.entries()) await client.query('INSERT INTO chapter_pages (chapter_id, position, file_id) VALUES ($1,$2,$3)', [cur.id, i + 1, fid])
     }
     if (cur.kind === 'book' && pub?.is_published && !content.trim()) throw new HttpError(400, 'Le chapitre est vide.')
+    let thumb = cur.thumb_file_id
+    if (cur.kind === 'manga' && b.thumb_file_id !== undefined) {
+      thumb = await cleanThumb(client, b.thumb_file_id, req.user.id)
+      if (cur.thumb_file_id && cur.thumb_file_id !== thumb) orphans.push(cur.thumb_file_id)
+    }
     await client.query(
-      `UPDATE chapters SET title=$2, content=$3, is_published=$4, publish_at=$5, published_at = CASE WHEN $6 THEN now() ELSE published_at END, updated_at=now() WHERE id=$1`,
-      [cur.id, title, content, pub ? pub.is_published : cur.is_published, pub ? pub.publish_at : cur.publish_at, becomesPublished])
+      `UPDATE chapters SET title=$2, content=$3, is_published=$4, publish_at=$5, published_at = CASE WHEN $6 THEN now() ELSE published_at END,
+         author_note=$7, thumb_file_id=$8, word_count=$9, updated_at=now() WHERE id=$1`,
+      [cur.id, title, content, pub ? pub.is_published : cur.is_published, pub ? pub.publish_at : cur.publish_at, becomesPublished, note, thumb, countWords(content)])
     await client.query('UPDATE works SET updated_at = now() WHERE id = $1', [cur.work_id])
     if (orphans.length) await client.query('DELETE FROM files WHERE id = ANY($1::uuid[]) AND user_id = $2', [orphans, req.user.id])
     await client.query('COMMIT')
@@ -166,8 +204,9 @@ chapters.patch('/:id', wrap(async (req, res) => {
 chapters.delete('/:id', wrap(async (req, res) => {
   const cur = await ownChapter(req.params.id, req.user.id)
   const { rows: pg } = await pool.query('SELECT file_id FROM chapter_pages WHERE chapter_id = $1', [cur.id])
+  const files = [...pg.map(p => p.file_id), ...(cur.thumb_file_id ? [cur.thumb_file_id] : [])]
   await pool.query('DELETE FROM chapters WHERE id = $1', [cur.id])
-  if (pg.length) await pool.query('DELETE FROM files WHERE id = ANY($1::uuid[]) AND user_id = $2', [pg.map(p => p.file_id), req.user.id])
+  if (files.length) await pool.query('DELETE FROM files WHERE id = ANY($1::uuid[]) AND user_id = $2', [files, req.user.id])
   res.json({ ok: true })
 }))
 

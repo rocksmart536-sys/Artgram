@@ -51,8 +51,10 @@ export default function Series() {
         <div className="row wchips" style={{ justifyContent: 'center' }}>
           {w.genre && <span className="chip chip-t">{w.genre}</span>}
           <span className={'chip' + (w.is_completed ? ' ok' : '')}>{w.is_completed ? 'Terminé' : 'En cours'}</span>
+          {w.mature && <span className="chip warn">18+</span>}
           {!w.is_published && <span className="chip">Brouillon</span>}
         </div>
+        {w.tags.length > 0 && <div className="row wrap" style={{ justifyContent: 'center', gap: 6, marginTop: 8 }}>{w.tags.map(t => <Link key={t} to={`/lire?tag=${t}`} className="tag">#{t}</Link>)}</div>}
         <div className="stats stats-in">
           <div><b>{published.length}</b><small>Chapitres</small></div>
           <div><b>{num(w.reads)}</b><small>Lectures</small></div>
@@ -80,15 +82,15 @@ export default function Series() {
           {w.chapters.length > 1 && <button className="link" onClick={() => setNewest(!newest)}>{newest ? 'Du premier au dernier' : 'Du dernier au premier'}</button>}
         </div>
         {ordered.map(c => (
-          <div key={c.id} className="card row chap">
+          <div key={c.id} className="card chap">
+            {w.kind === 'manga' ? (c.thumb_url ? <img className="chap-thumb" src={c.thumb_url} alt="" loading="lazy" /> : <div className="chap-thumb" />) : <span className="chap-n">{c.position}</span>}
             <Link to={c.is_published || w.is_mine ? `/serie/${w.id}/lire/${c.id}` : '#'} className="grow">
               <small className="muted">Chapitre {c.position}</small><b className="block">{c.title}</b>
               <small className="muted">
-                {c.is_published ? `${c.published_at ? timeAgo(c.published_at) : ''} · 👁 ${num(c.views)} · ♥ ${num(c.likes)}` : c.publish_at ? `Programmé ${releaseLabel(c.publish_at)}` : 'Brouillon'}
+                {c.is_published ? `${c.published_at ? timeAgo(c.published_at) : ''} · 👁 ${num(c.views)} · ♥ ${num(c.likes)}${w.kind === 'book' && c.word_count ? ` · ${num(c.word_count)} mots` : ''}` : c.publish_at ? `Programmé ${releaseLabel(c.publish_at)}` : 'Brouillon'}
               </small>
             </Link>
             {!c.is_published && <span className={'chip' + (c.publish_at ? ' soon' : '')}>{c.publish_at ? 'Programmé' : 'Brouillon'}</span>}
-            {w.is_mine && <Link to={`/studio/chapitre/${c.id}/modifier`} className="icon" aria-label="Modifier le chapitre">✎</Link>}
           </div>
         ))}
         {!w.chapters.length && <p className="muted pad">{w.is_mine ? 'Ajoute ton premier chapitre : les lecteurs seront prévenus à sa sortie.' : 'Aucun chapitre pour l’instant.'}</p>}
@@ -96,9 +98,9 @@ export default function Series() {
 
       {w.is_mine && (
         <div className="row pad wrap">
-          <Link to={`/studio/serie/${w.id}/chapitre/nouveau`} className="btn">+ Chapitre</Link>
-          <Link to={`/studio/serie/${w.id}/modifier`} className="btn dark">Modifier</Link>
-          <button className="btn ghost" onClick={remove}>Supprimer</button>
+          <Link to={`/studio/serie/${w.id}`} className="btn">Gérer la série</Link>
+          <Link to={`/studio/serie/${w.id}/chapitre/nouveau`} className="btn dark">+ Chapitre</Link>
+          <button className="btn danger" onClick={remove}>Supprimer</button>
         </div>
       )}
 

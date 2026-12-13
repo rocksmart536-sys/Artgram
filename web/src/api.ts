@@ -25,16 +25,17 @@ export type Work = {
   id: number; user_id: number; kind: Kind; title: string; genre: string | null; theme: Theme
   is_completed: boolean; is_published: boolean; views: number; created_at: string; updated_at: string
   excerpt: string; cover_url: string | null
+  tags: string[]; language: string; mature: boolean; copyright: string
   author_name: string; author_handle: string | null; author_avatar: string | null
   likes: number; comments: number; chapters_count: number; reads: number; last_chapter_at: string | null; liked: boolean; saved: boolean
 }
 export type ChapterRef = {
   id: number; position: number; title: string; created_at: string; published_at: string | null
-  is_published: boolean; publish_at: string | null; views: number; likes: number; pages: number
+  is_published: boolean; publish_at: string | null; views: number; likes: number; pages: number; word_count: number; thumb_url: string | null
 }
 export type WorkDetail = Work & { synopsis: string; content: string; chapters: ChapterRef[]; files: WorkFile[]; is_mine: boolean }
 export type Chapter = {
-  id: number; work_id: number; position: number; title: string; content: string; pages: string[]
+  id: number; work_id: number; position: number; title: string; content: string; pages: string[]; author_note: string; thumb_url: string | null; word_count: number
   is_published: boolean; publish_at: string | null; views: number; likes: number; liked: boolean
   prev_id: number | null; next_id: number | null
   work: { id: number; title: string; kind: Kind; theme: Theme; author_id: number; author_name: string; is_mine: boolean }
@@ -53,6 +54,7 @@ export type Tutorial = {
 export type Meta = {
   kinds: Kind[]; genres: string[]; mangaGenres: string[]; fonts: { key: string; label: string }[]; aligns: string[]
   presets: (Theme & { key: string; label: string })[]; postCategories: string[]; tutorialCategories: string[]
+  languages: Record<string, string>; copyrights: Record<string, string>; maxTags: number
   limits: { title: number; synopsis: number; poem: number; text: number; chapter: number; comment: number; tutorial: number; docMb: number; imageMb: number; videoMb: number; files: number; pages: number }
 }
 export type Uploaded = { id: string; url: string; mime: string; name: string; size: number; format: string }
@@ -89,9 +91,10 @@ const qs = (o: Record<string, string | number | undefined | null>) => {
 export type WorkInput = {
   kind?: Kind; title?: string; synopsis?: string; content?: string; genre?: string | null; theme?: Theme
   cover_file_id?: string | null; files?: { file_id: string; label: string }[]; is_published?: boolean; is_completed?: boolean
+  tags?: string[]; language?: string; mature?: boolean; copyright?: string
 }
 export type Publishing = { publish?: 'now' | 'draft' | 'schedule'; publish_at?: string }
-export type ChapterInput = Publishing & { title?: string; content?: string; pages?: string[] }
+export type ChapterInput = Publishing & { title?: string; content?: string; pages?: string[]; author_note?: string; thumb_file_id?: string | null }
 export type TutorialInput = { title: string; description?: string; category?: string | null; video_file_id?: string; video_link?: string; thumb_file_id?: string | null }
 
 export const api = {
@@ -118,7 +121,7 @@ export const api = {
   deletePostComment: (id: number, cid: number) => req<{ ok: true }>(`/posts/${id}/comments/${cid}`, 'DELETE'),
 
   // Mangas, livres, poèmes, textes
-  works: (f: { kind?: string; group?: 'series' | 'oneshot'; genre?: string; q?: string; user?: string | number; saved?: string; sort?: string; limit?: number } = {}) => req<Work[]>('/works' + qs(f)),
+  works: (f: { kind?: string; group?: 'series' | 'oneshot'; genre?: string; tag?: string; q?: string; user?: string | number; saved?: string; sort?: string; limit?: number } = {}) => req<Work[]>('/works' + qs(f)),
   work: (id: string | number) => req<WorkDetail>(`/works/${id}`),
   createWork: (b: WorkInput) => req<{ id: number }>('/works', 'POST', b),
   updateWork: (id: string | number, b: WorkInput) => req<{ ok: true }>(`/works/${id}`, 'PATCH', b),
@@ -133,6 +136,7 @@ export const api = {
   latestChapters: (limit = 12) => req<LatestChapter[]>('/chapters/latest' + qs({ limit })),
   chapter: (id: string | number) => req<Chapter>(`/chapters/${id}`),
   addChapter: (workId: string | number, b: ChapterInput) => req<{ id: number; position: number; is_published: boolean }>(`/works/${workId}/chapters`, 'POST', b),
+  reorderChapters: (workId: string | number, ids: number[]) => req<{ ok: true }>(`/works/${workId}/chapters/order`, 'PUT', { ids }),
   updateChapter: (id: string | number, b: ChapterInput) => req<{ ok: true }>(`/chapters/${id}`, 'PATCH', b),
   deleteChapter: (id: string | number) => req<{ ok: true }>(`/chapters/${id}`, 'DELETE'),
   likeChapter: (id: number) => req<{ liked: boolean; count: number }>(`/chapters/${id}/like`, 'POST'),

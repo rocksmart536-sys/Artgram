@@ -4,6 +4,7 @@ import { wrap, HttpError, idParam, str, UUID_RE, likePattern, paging } from '../
 import {
   KINDS, SERIES_KINDS, kindSector, GENRES, MANGA_GENRES, FONTS, PRESETS, ALIGNS, LIMITS, POST_CATEGORIES, TUTORIAL_CATEGORIES,
   MAX_FILES_PER_WORK, MAX_PAGES_PER_CHAPTER, MAX_DOC_MB, MAX_IMAGE_MB, MAX_VIDEO_MB, IMAGE_MIMES, DOC_FORMATS, cleanTheme,
+  LANGUAGES, COPYRIGHTS, MAX_TAGS, cleanTags,
 } from '../config/writing.js'
 import { toggle, PERSON } from '../lib/interactions.js'
 import { notify, announceToFollowers, short } from '../lib/notify.js'
@@ -17,7 +18,7 @@ r.param('cid', idParam)
 // Colonnes d'une carte. $1 = id de l'utilisateur courant.
 // chapters_count / reads / last_chapter_at ne comptent que les chapitres publiés.
 export const CARD = `
-  w.id, w.user_id, w.kind, w.title, w.genre, w.theme, w.is_completed, w.is_published, w.views, w.created_at, w.updated_at,
+  w.id, w.user_id, w.kind, w.title, w.genre, w.theme, w.tags, w.language, w.mature, w.copyright, w.is_completed, w.is_published, w.views, w.created_at, w.updated_at,
   CASE WHEN w.kind IN ('book','manga') THEN left(w.synopsis, 280) ELSE left(w.content, 280) END AS excerpt,
   CASE WHEN w.cover_file_id IS NULL THEN NULL ELSE '/api/files/' || w.cover_file_id END AS cover_url,
   ${PERSON},
@@ -75,6 +76,16 @@ async function cleanFiles(db, list, userId) {
   return out
 }
 
+// Fiche de l'histoire (façon Wattpad) : tags, langue, public adulte, droits d'auteur
+function readDetails(b) {
+  const out = {}
+  if (b.tags !== undefined) { try { out.tags = cleanTags(b.tags) } catch { throw new HttpError(400, 'tags invalides') } }
+  if (b.language !== undefined) { if (!(b.language in LANGUAGES)) throw new HttpError(400, 'langue invalide'); out.language = b.language }
+  if (b.mature !== undefined) out.mature = b.mature === true
+  if (b.copyright !== undefined) { if (!(b.copyright in COPYRIGHTS)) throw new HttpError(400, 'droits invalides'); out.copyright = b.copyright }
+  return out
+}
+
 function checkGenre(g, kind) {
   if (g == null || g === '') return null
   if (!(kind === 'manga' ? MANGA_GENRES : GENRES).includes(g)) throw new HttpError(400, 'genre invalide')
@@ -84,7 +95,7 @@ function checkGenre(g, kind) {
 // ─────────────── Métadonnées pour les formulaires ───────────────
 export const meta = (_req, res) => res.json({
   kinds: KINDS, genres: GENRES, mangaGenres: MANGA_GENRES, fonts: FONTS, aligns: ALIGNS, presets: PRESETS,
-  postCategories: POST_CATEGORIES, tutorialCategories: TUTORIAL_CATEGORIES,
+  postCategories: POST_CATEGORIES, tutorialCategories: TUTORIAL_CATEGORIES, languages: LANGUAGES, copyrights: COPYRIGHTS, maxTags: MAX_TAGS,
   limits: { ...LIMITS, docMb: MAX_DOC_MB, imageMb: MAX_IMAGE_MB, videoMb: MAX_VIDEO_MB, files: MAX_FILES_PER_WORK, pages: MAX_PAGES_PER_CHAPTER },
 })
 
@@ -101,7 +112,8 @@ r.get('/', wrap(async (req, res) => {
   // Une série sans aucun chapitre publié n'apparaît pas dans les listes (sauf pour son auteur)
   where.push(`(w.kind IN ('poem','text') OR w.user_id = $1 OR EXISTS (SELECT 1 FROM chapters c WHERE c.work_id = w.id AND c.is_published))`)
   if (genre) where.push(`w.genre = ${add(String(genre))}`)
-  if (q) { const p = add(likePattern(String(q).slice(0, 80))); where.push(`(w.title ILIKE ${p} OR u.name ILIKE ${p} OR u.handle ILIKE ${p})`) }
+  if (q) { const p = add(likePattern(String(q).slice(0, 80))); where.push(`(w.title ILIKE ${p} OR u.name ILIKE ${p} OR u.handle ILIKE ${p} OR array_to_string(w.tags, ' ') ILIKE ${p})`) }
+  if (req.query.tag) where.push(`${add(String(req.query.tag).toLowerCase().replace(/^#/, ''))} = ANY(w.tags)`)
   if (user) {
     if (user !== 'me' && !/^\d{1,15}$/.test(user)) throw new HttpError(400, 'user invalide')
     where.push(`w.user_id = ${user === 'me' ? '$1' : add(user)}`)
@@ -124,7 +136,8 @@ r.get('/:id', wrap(async (req, res) => {
   const { rows: chapters } = await pool.query(
     `SELECT c.id, c.position, c.title, c.created_at, c.published_at, c.is_published, c.publish_at, c.views,
             (SELECT count(*) FROM chapter_likes l WHERE l.chapter_id = c.id)::int AS likes,
-            (SELECT count(*) FROM chapter_pages p WHERE p.chapter_id = c.id)::int AS pages
+            (SELECT count(*) FROM chapter_pages p WHERE p.chapter_id = c.id)::int AS pages, c.word_count,
+            COALESCE('/api/files/' || c.thumb_file_id, (SELECT '/api/files/' || p.file_id FROM chapter_pages p WHERE p.chapter_id = c.id ORDER BY p.position LIMIT 1)) AS thumb_url
      FROM chapters c WHERE c.work_id = $1 AND (c.is_published OR $2::boolean) ORDER BY c.position, c.id`, [work.id, mine])
   const { rows: files } = await pool.query(
     `SELECT f.id, wf.format, wf.label, f.name, f.size, '/api/files/' || f.id AS url
@@ -145,15 +158,16 @@ r.post('/', wrap(async (req, res) => {
   const genre = checkGenre(b.genre, b.kind)
   const theme = cleanTheme(b.theme)
   const published = b.is_published !== false
+  const extra = readDetails(b)
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
     const cover = b.cover_file_id ? (await ownFile(client, b.cover_file_id, req.user.id, 'image')).id : null
     const files = b.kind === 'book' ? await cleanFiles(client, b.files, req.user.id) : null
     const { rows } = await client.query(
-      `INSERT INTO works (user_id,kind,title,synopsis,content,genre,cover_file_id,theme,is_published,is_completed)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-      [req.user.id, b.kind, title, synopsis, content, genre, cover, theme, published, b.is_completed === true])
+      `INSERT INTO works (user_id,kind,title,synopsis,content,genre,cover_file_id,theme,is_published,is_completed,tags,language,mature,copyright)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
+      [req.user.id, b.kind, title, synopsis, content, genre, cover, theme, published, b.is_completed === true, extra.tags ?? [], extra.language ?? 'fr', extra.mature ?? false, extra.copyright ?? 'all_rights'])
     for (const f of files ?? []) {
       await client.query('INSERT INTO work_files (work_id,file_id,format,label) VALUES ($1,$2,$3,$4)', [rows[0].id, f.file_id, f.format, f.label])
     }
@@ -185,6 +199,8 @@ r.patch('/:id', wrap(async (req, res) => {
       is_published: b.is_published !== undefined ? b.is_published === true : cur.is_published,
       is_completed: b.is_completed !== undefined ? b.is_completed === true : cur.is_completed,
       cover: cur.cover_file_id,
+      ...{ tags: cur.tags, language: cur.language, mature: cur.mature, copyright: cur.copyright },
+      ...readDetails(b),
     }
     if (b.content !== undefined && !SERIES_KINDS.includes(cur.kind)) {
       next.content = str(b.content, { field: 'texte', min: 1, max: cur.kind === 'poem' ? LIMITS.poem : LIMITS.text, trim: false })
@@ -203,8 +219,9 @@ r.patch('/:id', wrap(async (req, res) => {
       for (const f of files) await client.query('INSERT INTO work_files (work_id,file_id,format,label) VALUES ($1,$2,$3,$4)', [cur.id, f.file_id, f.format, f.label])
     }
     await client.query(
-      `UPDATE works SET title=$2, synopsis=$3, content=$4, genre=$5, theme=$6, is_published=$7, is_completed=$8, cover_file_id=$9, updated_at=now() WHERE id=$1`,
-      [cur.id, next.title, next.synopsis, next.content, next.genre, next.theme, next.is_published, next.is_completed, next.cover])
+      `UPDATE works SET title=$2, synopsis=$3, content=$4, genre=$5, theme=$6, is_published=$7, is_completed=$8, cover_file_id=$9,
+       tags=$10, language=$11, mature=$12, copyright=$13, updated_at=now() WHERE id=$1`,
+      [cur.id, next.title, next.synopsis, next.content, next.genre, next.theme, next.is_published, next.is_completed, next.cover, next.tags, next.language, next.mature, next.copyright])
     if (orphans.length) await client.query('DELETE FROM files WHERE id = ANY($1::uuid[]) AND user_id = $2', [orphans, req.user.id])
     await client.query('COMMIT')
     res.json({ ok: true })
