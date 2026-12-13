@@ -21,9 +21,13 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero" style={{ backgroundImage: "linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25)), url('/images/banner.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
-        <h2>Bienvenue sur Artgram</h2>
-        <Link to="/lire" className="btn">Commencer à lire</Link>
+      <section className="hero">
+        <img src="/logo.png" alt="" />
+        <div>
+          <h2>Lis, dessine, écris.</h2>
+          <p>Mangas, livres, poèmes et tutos, chapitre après chapitre.</p>
+          <Link to="/lire" className="btn sm">Commencer à lire</Link>
+        </div>
       </section>
 
       {me && !me.is_author && (

@@ -4,6 +4,7 @@ import { api, type Theme, type Uploaded } from '../../api'
 import AuthorGate from '../../components/AuthorGate'
 import ImageDrop from '../../components/ImageDrop'
 import PageHead from '../../components/PageHead'
+import TagInput from '../../components/TagInput'
 import ThemePicker from '../../components/ThemePicker'
 import { mb } from '../../lib/format'
 import { useLoad } from '../../lib/useLoad'
@@ -28,6 +29,10 @@ export default function SeriesEditor() {
   const [files, setFiles] = useState<FileItem[]>([])
   const [published, setPublished] = useState(true)
   const [completed, setCompleted] = useState(false)
+  const [tags, setTags] = useState<string[]>([])
+  const [language, setLanguage] = useState('fr')
+  const [mature, setMature] = useState(false)
+  const [copyright, setCopyright] = useState('all_rights')
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
@@ -40,6 +45,7 @@ export default function SeriesEditor() {
     setCover(w.cover_url ? { id: w.cover_url.split('/').pop()!, url: w.cover_url } : null)
     setFiles(w.files.map(f => ({ id: f.id, name: f.name, size: f.size, format: f.format, label: f.label })))
     setPublished(w.is_published); setCompleted(w.is_completed)
+    setTags(w.tags ?? []); setLanguage(w.language ?? 'fr'); setMature(!!w.mature); setCopyright(w.copyright ?? 'all_rights')
   }, [existing.data])
 
   const gateSector = edit ? 'any' : kind === 'manga' ? 'drawing' : 'writing'
@@ -57,8 +63,8 @@ export default function SeriesEditor() {
   const submit = async () => {
     setBusy('save'); setErr('')
     try {
-      const body = { title, synopsis, genre, theme: theme!, is_published: published, is_completed: completed, cover_file_id: cover?.id ?? null, ...(kind === 'book' ? { files: files.map(f => ({ file_id: f.id, label: f.label })) } : {}) }
-      if (edit) { await api.updateWork(id!, body); nav(`/serie/${id}`, { replace: true }) }
+      const body = { title, synopsis, genre, theme: theme!, is_published: published, is_completed: completed, cover_file_id: cover?.id ?? null, tags, language, mature, copyright, ...(kind === 'book' ? { files: files.map(f => ({ file_id: f.id, label: f.label })) } : {}) }
+      if (edit) { await api.updateWork(id!, body); nav(`/studio/serie/${id}`, { replace: true }) }
       else { const r = await api.createWork({ kind, ...body }); nav(`/studio/serie/${r.id}/chapitre/nouveau`, { replace: true }) } // on enchaîne sur le premier chapitre
     } catch (e) { setErr((e as Error).message); setBusy('') }
   }
@@ -70,12 +76,12 @@ export default function SeriesEditor() {
           <PageHead title={edit ? 'Modifier la série' : kind === 'manga' ? 'Nouveau manga' : 'Nouveau livre'} back
             right={<button className="btn" disabled={!title.trim() || !!busy} onClick={submit}>{busy === 'save' ? '…' : edit ? 'Enregistrer' : 'Créer'}</button>} />
           {!edit && <p className="pad muted">{kind === 'manga' ? 'Un manga se publie chapitre par chapitre, chaque chapitre étant une suite de pages.' : 'Un livre se publie chapitre par chapitre, comme sur Wattpad. Tes lecteurs sont prévenus à chaque sortie.'}</p>}
-          <input className="field" placeholder={kind === 'manga' ? 'Titre du manga' : 'Titre du livre'} maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
+          <input className="field title-field" placeholder={kind === 'manga' ? 'Titre du manga' : 'Titre du livre'} maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
 
-          <p className="pad"><b>Genre</b></p>
+          <b className="label">Genre</b>
           <div className="tabs">{genres?.map(g => <button key={g} type="button" className={'tab' + (genre === g ? ' on' : '')} onClick={() => setGenre(genre === g ? null : g)}>{g}</button>)}</div>
 
-          <p className="pad"><b>Couverture</b></p>
+          <b className="label">Couverture</b>
           <ImageDrop value={cover} onChange={setCover} maxMb={lim!.imageMb} label="Ajouter une couverture" />
           <textarea className="area" placeholder="Synopsis : de quoi parle ton histoire ?" maxLength={lim!.synopsis} value={synopsis} onChange={e => setSynopsis(e.target.value)} />
 
@@ -99,8 +105,21 @@ export default function SeriesEditor() {
             </>
           )}
 
-          <div className="row between pad"><span>Série terminée</span><button type="button" className={'switch' + (completed ? ' on' : '')} onClick={() => setCompleted(!completed)} aria-label="Terminée" /></div>
-          <div className="row between pad"><span>{published ? 'Visible dès le premier chapitre publié' : 'Brouillon (visible par toi seul)'}</span><button type="button" className={'switch' + (published ? ' on' : '')} onClick={() => setPublished(!published)} aria-label="Publier" /></div>
+          <b className="label">Tags <small>facultatif</small></b>
+          <TagInput value={tags} onChange={setTags} max={meta.data!.maxTags} />
+
+          <b className="label">Langue et droits</b>
+          <select className="field" value={language} onChange={e => setLanguage(e.target.value)} aria-label="Langue">
+            {Object.entries(meta.data!.languages).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <select className="field" value={copyright} onChange={e => setCopyright(e.target.value)} aria-label="Droits d’auteur">
+            {Object.entries(meta.data!.copyrights).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+
+          <b className="label">Statut</b>
+          <div className="setting"><div>Public adulte (18+)<small>Signale les thèmes ou images pour adultes.</small></div><button type="button" className={'switch' + (mature ? ' on' : '')} onClick={() => setMature(!mature)} aria-label="Public adulte" /></div>
+          <div className="setting"><div>Série terminée<small>Sinon, elle apparaît « en cours ».</small></div><button type="button" className={'switch' + (completed ? ' on' : '')} onClick={() => setCompleted(!completed)} aria-label="Terminée" /></div>
+          <div className="setting"><div>{published ? 'Visible' : 'Brouillon'}<small>{published ? 'Visible par tous dès le premier chapitre publié.' : 'Visible par toi seul.'}</small></div><button type="button" className={'switch' + (published ? ' on' : '')} onClick={() => setPublished(!published)} aria-label="Visible" /></div>
           {err && <p className="err">{err}</p>}
         </>
       )}

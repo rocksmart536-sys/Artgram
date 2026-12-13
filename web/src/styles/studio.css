@@ -43,3 +43,70 @@
 .page-acts button { background: none; border: 0; color: #fff; font-size: 18px; min-width: 32px; min-height: 32px; cursor: pointer; }
 .page-acts button:disabled { opacity: .3; }
 .publishing { margin: 6px 0 10px; }
+
+/* ───── Éditeur de chapitre (écriture façon Wattpad) ───── */
+.crumb{margin:0 0 8px;font-size:13px;color:var(--sec)}
+.title-field{height:56px;font-size:20px;font-weight:700;background:transparent;border-bottom:1px solid var(--line-strong);border-radius:0;padding:0 2px}
+.title-field:focus{border-color:var(--accent)}
+.notice{display:grid;gap:8px;box-shadow:inset 0 0 0 1px rgba(165,151,255,.3)}
+.ed{margin:0 0 8px}
+.ed-bar{position:sticky;top:calc(104px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.ed-tools{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.ed-tools::-webkit-scrollbar{display:none}
+.ed-tool{flex:none;min-width:36px;height:36px;border:0;border-radius:8px;background:var(--surface-2);color:var(--text);font-weight:700;cursor:pointer}
+.ed-tool:hover:not(:disabled){background:var(--surface-3)}.ed-tool:disabled{opacity:.35}
+.ed-h1{font-size:18px}.ed-h2{font-size:14px}.ed-i{font-style:italic;font-family:Georgia,serif}
+.ed-modes{display:flex;flex:none;background:var(--surface-2);border-radius:999px;padding:3px}
+.ed-modes button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--sec);cursor:pointer}
+.ed-modes button.on{background:var(--text);color:var(--bg)}
+.ed-area{display:block;width:100%;min-height:340px;border:0;outline:0;resize:none;background:transparent;padding:16px 2px;line-height:1.75;font-family:Georgia,'Times New Roman',serif;color:var(--text);overflow:hidden}
+.ed-preview{padding:16px 2px;min-height:340px}
+.ed-foot{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--sec);padding:8px 0;border-top:1px solid var(--line)}
+.ed-help{font-size:12px;color:var(--sec)}.ed-help summary{cursor:pointer}.ed-help code{background:var(--surface-2);border-radius:4px;padding:1px 5px}
+.import{margin:4px 0 8px}.import label{cursor:pointer}
+.rich{line-height:1.75;font-family:Georgia,'Times New Roman',serif;font-size:18px;overflow-wrap:anywhere}
+.rich p{margin:0 0 .85em}.rich-h1{margin:1.2em 0 .5em;font-size:1.6em;line-height:1.2}.rich-h2{margin:1em 0 .4em;font-size:1.25em}
+.rich blockquote{margin:1em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--accent);opacity:.9;font-style:italic}
+.rich-center{text-align:center}.rich-gap{height:.8em}.rich hr{border:0;text-align:center;margin:1.6em 0}.rich hr::after{content:'· · ·';letter-spacing:.5em;opacity:.6}
+.author-note{margin:24px 0 8px;padding:14px 16px;border-radius:var(--radius);background:rgba(255,255,255,.07);font-size:14px;line-height:1.5}
+
+/* ───── Pages de manga : éditeur ───── */
+.page-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.page-tile{position:relative;border-radius:10px;overflow:hidden;background:var(--surface-2);aspect-ratio:3/4}
+.page-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.page-tile.wait img,.page-tile.up img{opacity:.45}.page-tile.err{box-shadow:inset 0 0 0 2px var(--danger)}
+.page-n{position:absolute;top:6px;left:6px;background:rgba(14,14,18,.8);border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700}
+.page-dim{position:absolute;top:6px;right:6px;background:rgba(14,14,18,.8);border-radius:8px;padding:1px 6px;font-size:10px}
+.page-state{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;padding:8px;font-size:12px}
+.page-acts{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.8));padding:14px 4px 2px}
+.page-acts button{background:none;border:0;color:#fff;font-size:18px;min-width:32px;min-height:32px;cursor:pointer}.page-acts button:disabled{opacity:.3}
+.warn{margin:4px 0;padding:8px 12px;border-radius:var(--radius-sm);background:rgba(232,200,114,.1);color:var(--citron);font-size:13px}
+.publishing{margin:8px 0 12px}
+
+/* ───── Aperçu lecteur ───── */
+.preview-back{position:fixed;inset:0;z-index:150;background:#000;display:flex;flex-direction:column}
+.preview-top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.preview-top b{flex:1;font-size:14px}
+.preview-phone{flex:1;overflow-y:auto;max-width:480px;width:100%;margin:0 auto}
+
+/* ───── Lecteur de manga : défilement et page par page ───── */
+.reader.manga{background:#000;color:#fff;padding:0 0 40px;margin:0 -16px}
+.reader.manga .reader-bar{margin:0 0 8px;background:rgba(0,0,0,.85)}
+.manga-title{font-size:18px;margin:4px 16px 12px}
+.pages{display:flex;flex-direction:column;align-items:center}.pages img{display:block;width:100%;height:auto;max-width:720px;background:#111}
+.manga-end{padding:0 16px}.manga-end .author-note{margin-top:16px}
+.reader-like{padding:18px 0 0}.reader-end{text-align:center;font-size:13px;margin:14px 0 0}
+.paged-stage{position:relative;display:grid;place-items:center;min-height:70vh;background:#000}
+.paged-stage img{display:block;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain}.paged-stage img.full{max-height:none;width:100%}
+.zone{position:absolute;top:0;bottom:0;width:40%;background:none;border:0;cursor:pointer}.zone-l{left:0}.zone-r{right:0}
+.paged-end{padding:24px 16px;display:grid;gap:12px}
+.paged-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:#ddd}.paged-bar input{flex:1;accent-color:var(--accent)}.paged-bar .icon{color:#fff;min-width:36px;min-height:36px}
+
+/* ───── Gestionnaire de série ───── */
+.mgr-head{display:flex;gap:14px;align-items:flex-start;margin:8px 0 12px}.mgr-head h2{margin:6px 0 8px;font-size:22px;line-height:1.2}
+.toc{display:flex;align-items:center;gap:10px;padding:10px}
+.toc-order{display:grid;gap:0;flex:none}.toc-order .icon{min-width:32px;min-height:26px;font-size:11px}.toc-order .icon:disabled{opacity:.25}
+.toc-side{display:grid;gap:4px;justify-items:end;flex:none}
+.taginput{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface-2);border-radius:var(--radius-sm);padding:8px}
+.taginput input{flex:1;min-width:110px;background:none;border:0;outline:0;padding:4px}.taginput .tag{border:0;cursor:pointer}
+select.field{appearance:auto}
+.hero-img{display:none}

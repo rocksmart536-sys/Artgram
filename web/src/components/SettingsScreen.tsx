@@ -117,12 +117,13 @@ export default function SettingsScreen({ onClose }: { onClose: () => void }) {
 
           <Section_ icon={<BookIcon />} title="Lecture">
             <Slider title="Taille du texte des livres" value={s.readerSize} min={14} max={30} step={2} onChange={v => set({ readerSize: v })} fmt={v => `${v} px`} />
+            <Seg title="Lecture des mangas" value={s.mangaMode} options={[['scroll', 'Défilement'], ['paged', 'Page par page']]} onChange={v => set({ mangaMode: v })} />
             <Seg title="Pages de manga" value={s.mangaFit} options={[['fit', 'Ajustées'], ['full', 'Pleine largeur']]} onChange={v => set({ mangaFit: v })} />
             <Switch on={s.remember} onChange={v => set({ remember: v })} title="Reprendre où j’en étais" hint="Retient le dernier chapitre ouvert de chaque série." />
           </Section_>
 
           <Section_ icon={<PaletteIcon />} title="Apparence">
-            <Switch on={s.bg} onChange={v => set({ bg: v })} title="Fond d’écran animé" hint="Les illustrations défilent en douceur, ou tu en gardes une seule." />
+            <Switch on={s.bg} onChange={v => set({ bg: v })} title="Fond d’écran animé" hint="Illustrations en arrière-plan, ou une seule image fixe. Désactivé par défaut." />
             {s.bg && (
               <>
                 {pickRow('dessin', 'bgPickDessin')}

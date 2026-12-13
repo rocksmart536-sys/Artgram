@@ -1,38 +1,49 @@
-/* Jetons de design : pour changer l'identité visuelle d'Artgram, modifier uniquement ce fichier.
-   Les noms --surface-2, --text-dim, --brand… sont ceux de Spotygram : les panneaux (paramètres, notifications,
-   conditions) partagent ainsi exactement la même structure, avec les couleurs d'Artgram. */
+/* Jetons de design d'Artgram. Pour changer l'identité visuelle, modifier uniquement ce fichier.
+   Palette volontairement sobre : fonds neutres très sombres, une seule couleur d'accent douce,
+   utilisée avec parcimonie (boutons principaux, éléments actifs). */
 :root {
-  --bg: #0b0a14;
-  --surface: #1a1326;
-  --card: #2f1f3f;
-  --violet: #a855f7;
-  --rose: #ff6ba7;
-  --citron: #d9ff00;
-  --text: #fdf9f6;
-  --sec: #e7c8f0;
+  /* Surfaces, du plus profond au plus élevé */
+  --bg: #0e0e12;
+  --surface: #16161c;
+  --card: #1d1d25;
+  --surface-2: #24242e;
+  --surface-3: #2e2e3a;
 
-  --surface-2: #2a1d3b;
-  --text-dim: #c9aed4;
-  --accent: #c58bff;
-  --accent-soft: rgba(168, 85, 247, 0.16);
-  --brand: #a855f7;
-  --brand-2: #ff6ba7;
-  --line: rgba(231, 200, 240, 0.12);
-  --line-strong: rgba(231, 200, 240, 0.26);
-  --success: #3ddc97;
-  --danger: #ff5c7a;
+  /* Texte */
+  --text: #f4f4f7;
+  --sec: #a3a3b2;
+  --text-dim: #a3a3b2;
 
-  --glass: rgba(26, 19, 38, 0.62);
-  --glass-strong: rgba(20, 14, 30, 0.82);
-  --glass-line: rgba(231, 200, 240, 0.16);
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --st-surface: rgba(255, 255, 255, 0.05);
-  --st-surface-hi: rgba(255, 255, 255, 0.085);
-  --st-r: 16px;
-  --radius: 14px;
+  /* Accent unique + états */
+  --violet: #a597ff;
+  --accent: #a597ff;
+  --accent-soft: rgba(165, 151, 255, 0.14);
+  --on-accent: #0e0e12;
+  --brand: #a597ff;
+  --brand-2: #c4b9ff;
+  --rose: #ee7596;      /* cœur « j'aime » */
+  --citron: #e8c872;    /* favori */
+  --success: #5fd3a0;
+  --danger: #f0637a;
+
+  /* Lignes et verre */
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --glass: rgba(22, 22, 28, 0.72);
+  --glass-strong: rgba(14, 14, 18, 0.88);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --st-surface: rgba(255, 255, 255, 0.045);
+  --st-surface-hi: rgba(255, 255, 255, 0.08);
+  --st-r: 14px;
+
+  /* Formes et rythme (grille de 4 px) */
+  --radius: 12px;
   --radius-sm: 8px;
+  --radius-lg: 16px;
   --gap: 16px;
   --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --nav-height: 64px;
@@ -40,7 +51,7 @@
   --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Playfair Display", Georgia, serif;
 
-  /* Réglages du fond d'écran (modifiés depuis Paramètres) */
-  --bg-dim: 0.62;
-  --bg-blur: 2px;
+  /* Fond d'écran facultatif (Paramètres > Apparence) */
+  --bg-dim: 0.82;
+  --bg-blur: 4px;
 }

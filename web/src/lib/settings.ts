@@ -6,6 +6,7 @@ export type Settings = {
   calm: boolean            // réduit les animations
   readerSize: number       // taille du texte des livres (px)
   mangaFit: 'fit' | 'full' // pages de manga : ajustées à l'écran ou pleine largeur
+  mangaMode: 'scroll' | 'paged' // défilement vertical (webtoon) ou page par page
   remember: boolean        // retient le dernier chapitre lu de chaque série
   bg: boolean              // fond animé
   bgEvery: number          // secondes entre deux images
@@ -16,8 +17,8 @@ export type Settings = {
 }
 
 export const DEFAULTS: Settings = {
-  haptics: true, calm: false, readerSize: 18, mangaFit: 'fit', remember: true,
-  bg: true, bgEvery: 8, bgPickDessin: -1, bgPickPoesie: -1, bgDim: 0.62, bgBlur: 2,
+  haptics: true, calm: false, readerSize: 18, mangaFit: 'fit', mangaMode: 'scroll', remember: true,
+  bg: false, bgEvery: 8, bgPickDessin: -1, bgPickPoesie: -1, bgDim: 0.82, bgBlur: 4,
 }
 
 const KEY = 'artgram:settings'

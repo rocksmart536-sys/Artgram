@@ -51,3 +51,23 @@ les abonnés + les lecteurs qui ont la série en bibliothèque (notification dan
 ## Vérifié
 43 tests d'API sur PostgreSQL réel (rôles, permissions par secteur, chapitres programmés, notifications sans doublon, vidéo Range, nettoyage des fichiers)
 et rendu de 16 écrans de l'app contre le serveur. Je n'ai pas pu tester l'interface dans un vrai navigateur ni dans Telegram : regarde la mise en page sur ton téléphone.
+
+---
+# Version 2 : éditeur professionnel et nouveau design
+
+**Écriture (livres)** — on écrit directement dans l'app, comme sur Wattpad : titres, sous-titres, gras, italique, citations,
+texte centré, séparateurs, aperçu lecteur, compteur de mots et temps de lecture, sauvegarde automatique sur l'appareil
+(avec restauration), note de l'auteur sous chaque chapitre. L'import d'un fichier .txt dans l'éditeur reste possible,
+ainsi que les fichiers joints (PDF, EPUB, DOCX) sur la fiche du livre.
+**Fiche de l'histoire** — tags (#), langue, public adulte (18+), droits d'auteur, genre, statut en cours / terminée.
+**Table des matières** (`/studio/serie/:id`) — ordre des chapitres modifiable, état de chacun (publié, programmé, brouillon),
+lectures, likes, mots ou pages.
+**Mangas** — chaque page est contrôlée : envoi page par page avec état (en attente, envoi, échec avec « Réessayer »),
+tri par nom de fichier, déplacer / retirer, largeur et poids affichés, avertissements (largeurs différentes, pages floues ou lourdes),
+miniature du chapitre, **aperçu lecteur** exact avant publication (défilement ou page par page).
+**Lecture** — mode défilement vertical ou page par page (réglage dans Paramètres), note de l'auteur, tags cliquables.
+**Design** — palette sobre (fonds neutres, une seule couleur d'accent douce), boutons arrondis, filtres en pastilles,
+cartes régulières, fond d'écran animé désactivé par défaut (réglable). Logo : `web/public/logo.png`, `icon-192.png`, `icon-512.png`.
+
+Nouveaux fichiers serveur : colonnes `tags, language, mature, copyright` (works) et `author_note, thumb_file_id, word_count` (chapters),
+route `PUT /api/works/:id/chapters/order`. La migration est idempotente.

@@ -221,3 +221,16 @@ CREATE TABLE IF NOT EXISTS support_messages (
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS support_messages_thread_idx ON support_messages (user_id, id DESC);
+
+-- ═══════════════ Détails professionnels des histoires et des chapitres ═══════════════
+-- Fiche de l'histoire (comme Wattpad) : tags, langue, public, droits
+ALTER TABLE works ADD COLUMN IF NOT EXISTS tags      TEXT[]  NOT NULL DEFAULT '{}';
+ALTER TABLE works ADD COLUMN IF NOT EXISTS language  TEXT    NOT NULL DEFAULT 'fr';
+ALTER TABLE works ADD COLUMN IF NOT EXISTS mature    BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE works ADD COLUMN IF NOT EXISTS copyright TEXT    NOT NULL DEFAULT 'all_rights';  -- all_rights | cc
+-- Chapitre : note de l'auteur (affichée sous le chapitre), miniature, nombre de mots (livres)
+ALTER TABLE chapters ADD COLUMN IF NOT EXISTS author_note   TEXT    NOT NULL DEFAULT '';
+ALTER TABLE chapters ADD COLUMN IF NOT EXISTS thumb_file_id UUID REFERENCES files(id) ON DELETE SET NULL;
+ALTER TABLE chapters ADD COLUMN IF NOT EXISTS word_count    INTEGER NOT NULL DEFAULT 0;
+UPDATE chapters SET word_count = COALESCE(array_length(regexp_split_to_array(trim(content), '\s+'), 1), 0)
+  WHERE word_count = 0 AND length(trim(content)) > 0;

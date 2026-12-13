@@ -103,3 +103,22 @@ export function cleanTheme(input) {
   }
   return out
 }
+
+export const LANGUAGES = { fr: 'Français', en: 'English', es: 'Español', pt: 'Português', ar: 'العربية' }
+export const COPYRIGHTS = { all_rights: 'Tous droits réservés', cc: 'Creative Commons (partage libre avec mention)' }
+export const MAX_TAGS = 10
+export const LIMITS_EXTRA = { note: 1000 }
+
+/** Tags façon Wattpad : mots courts sans # ni espaces, en minuscules, 10 maximum. */
+export function cleanTags(input) {
+  if (input == null) return null
+  if (!Array.isArray(input)) throw new Error('tags invalides')
+  const out = []
+  for (const t of input) {
+    const tag = String(t).toLowerCase().replace(/^#+/, '').replace(/[^\p{L}\p{N}_-]+/gu, '').slice(0, 30)
+    if (tag && !out.includes(tag)) out.push(tag)
+  }
+  return out.slice(0, MAX_TAGS)
+}
+/** Nombre de mots d'un texte (pour les livres). */
+export const countWords = text => (String(text).trim() ? String(text).trim().split(/\s+/).length : 0)

@@ -59,7 +59,7 @@ export default function Studio() {
             <SeriesCard work={w} studio />
             <div className="row pad wrap" style={{ marginTop: -8 }}>
               <Link to={`/studio/serie/${w.id}/chapitre/nouveau`} className="btn">+ Chapitre</Link>
-              <Link to={`/studio/serie/${w.id}/modifier`} className="btn dark">Modifier</Link>
+              <Link to={`/studio/serie/${w.id}`} className="btn dark">Gérer</Link>
             </div>
           </div>
         ))}

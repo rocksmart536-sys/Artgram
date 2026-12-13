@@ -15,6 +15,7 @@ import NewPost from './pages/studio/NewPost'
 import OneShotEditor from './pages/studio/OneShotEditor'
 import SeriesEditor from './pages/studio/SeriesEditor'
 import ChapterEditor from './pages/studio/ChapterEditor'
+import SeriesManager from './pages/studio/SeriesManager'
 import NewTutorial from './pages/studio/NewTutorial'
 import { MeProvider } from './lib/me'
 import { PanelProvider } from './lib/panels'
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="/studio/ecrit" element={<OneShotEditor />} />
             <Route path="/studio/ecrit/:id" element={<OneShotEditor />} />
             <Route path="/studio/serie/nouvelle" element={<SeriesEditor />} />
+            <Route path="/studio/serie/:id" element={<SeriesManager />} />
             <Route path="/studio/serie/:id/modifier" element={<SeriesEditor />} />
             <Route path="/studio/serie/:id/chapitre/nouveau" element={<ChapterEditor />} />
             <Route path="/studio/chapitre/:cid/modifier" element={<ChapterEditor />} />
