@@ -8,12 +8,14 @@ import TagInput from '../../components/TagInput'
 import ThemePicker from '../../components/ThemePicker'
 import { mb } from '../../lib/format'
 import { useLoad } from '../../lib/useLoad'
+import { useT } from '../../i18n'
 
 type FileItem = { id: string; name: string; size: number; format: string; label: string }
 type SeriesKind = 'manga' | 'book'
 
 /** Série (manga ou livre). Création : /studio/serie/nouvelle?type=manga|book — modification : /studio/serie/:id/modifier */
 export default function SeriesEditor() {
+  const { t: tr } = useT()
   const { id } = useParams()
   const edit = !!id
   const [sp] = useSearchParams()
@@ -37,7 +39,7 @@ export default function SeriesEditor() {
   const [err, setErr] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { if (meta.data && !theme && !id) { const { key, label, ...t } = meta.data.presets[0]; setTheme({ ...t, preset: key }) } }, [meta.data, theme, id])
+  useEffect(() => { if (meta.data && !theme && !id) { const { key, label, ...rest } = meta.data.presets[0]; setTheme({ ...rest, preset: key }) } }, [meta.data, theme, id])
   useEffect(() => {
     const w = existing.data
     if (!w) return
@@ -70,34 +72,34 @@ export default function SeriesEditor() {
   }
 
   return (
-    <AuthorGate sector={gateSector} title={edit ? 'Modifier la série' : 'Nouvelle série'}>
-      {!ready ? <><PageHead title="Série" back /><p className="empty">{meta.error ?? existing.error ?? 'Chargement…'}</p></> : (
+    <AuthorGate sector={gateSector} title={edit ? tr('se.edit') : tr('se.new')}>
+      {!ready ? <><PageHead title={tr('series.title')} back /><p className="empty">{meta.error ?? existing.error ?? tr('common.loading')}</p></> : (
         <>
-          <PageHead title={edit ? 'Modifier la série' : kind === 'manga' ? 'Nouveau manga' : 'Nouveau livre'} back
-            right={<button className="btn" disabled={!title.trim() || !!busy} onClick={submit}>{busy === 'save' ? '…' : edit ? 'Enregistrer' : 'Créer'}</button>} />
-          {!edit && <p className="pad muted">{kind === 'manga' ? 'Un manga se publie chapitre par chapitre, chaque chapitre étant une suite de pages.' : 'Un livre se publie chapitre par chapitre, comme sur Wattpad. Tes lecteurs sont prévenus à chaque sortie.'}</p>}
-          <input className="field title-field" placeholder={kind === 'manga' ? 'Titre du manga' : 'Titre du livre'} maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
+          <PageHead title={edit ? tr('se.edit') : kind === 'manga' ? tr('se.newManga') : tr('se.newBook')} back
+            right={<button className="btn" disabled={!title.trim() || !!busy} onClick={submit}>{busy === 'save' ? '…' : edit ? tr('common.save') : tr('se.create')}</button>} />
+          {!edit && <p className="pad muted">{kind === 'manga' ? tr('se.introManga') : tr('se.introBook')}</p>}
+          <input className="field title-field" placeholder={kind === 'manga' ? tr('se.titleManga') : tr('se.titleBook')} maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
 
-          <b className="label">Genre</b>
+          <b className="label">{tr('se.genre')}</b>
           <div className="tabs">{genres?.map(g => <button key={g} type="button" className={'tab' + (genre === g ? ' on' : '')} onClick={() => setGenre(genre === g ? null : g)}>{g}</button>)}</div>
 
-          <b className="label">Couverture</b>
-          <ImageDrop value={cover} onChange={setCover} maxMb={lim!.imageMb} label="Ajouter une couverture" />
-          <textarea className="area" placeholder="Synopsis : de quoi parle ton histoire ?" maxLength={lim!.synopsis} value={synopsis} onChange={e => setSynopsis(e.target.value)} />
+          <b className="label">{tr('se.cover')}</b>
+          <ImageDrop value={cover} onChange={setCover} maxMb={lim!.imageMb} label={tr('se.addCover')} />
+          <textarea className="area" placeholder={tr('se.synopsisPh')} maxLength={lim!.synopsis} value={synopsis} onChange={e => setSynopsis(e.target.value)} />
 
           {kind === 'book' && (
             <>
-              <p className="pad"><b>Fichiers du livre</b> <small className="muted">(facultatif) PDF, EPUB, DOCX ou TXT · max {lim!.docMb} Mo</small></p>
+              <p className="pad"><b>{tr('se.files')}</b> <small className="muted">{tr('se.filesHint', { mb: lim!.docMb })}</small></p>
               {files.map(f => (
                 <div key={f.id} className="card row pad">
                   <span className="chip">{f.format.toUpperCase()}</span>
                   <div className="grow"><span className="ellipsis block">{f.name}</span><small className="muted">{mb(f.size)}</small></div>
-                  <button type="button" className="icon" aria-label="Retirer" onClick={() => setFiles(fs => fs.filter(x => x.id !== f.id))}>✕</button>
+                  <button type="button" className="icon" aria-label={tr('nt.remove')} onClick={() => setFiles(fs => fs.filter(x => x.id !== f.id))}>✕</button>
                 </div>
               ))}
               {files.length < lim!.files && (
                 <>
-                  <button type="button" className="btn dark wide" disabled={busy === 'file'} onClick={() => fileInput.current?.click()}>{busy === 'file' ? 'Envoi en cours…' : '+ Ajouter un fichier'}</button>
+                  <button type="button" className="btn dark wide" disabled={busy === 'file'} onClick={() => fileInput.current?.click()}>{busy === 'file' ? tr('nt.uploading') : tr('se.addFile')}</button>
                   <input ref={fileInput} type="file" hidden accept=".pdf,.epub,.docx,.txt,application/pdf,application/epub+zip,text/plain" onChange={e => { void addFile(e.target.files?.[0]); e.target.value = '' }} />
                 </>
               )}
@@ -105,21 +107,21 @@ export default function SeriesEditor() {
             </>
           )}
 
-          <b className="label">Tags <small>facultatif</small></b>
+          <b className="label">{tr('se.tags')} <small>{tr('se.optional')}</small></b>
           <TagInput value={tags} onChange={setTags} max={meta.data!.maxTags} />
 
-          <b className="label">Langue et droits</b>
-          <select className="field" value={language} onChange={e => setLanguage(e.target.value)} aria-label="Langue">
+          <b className="label">{tr('se.langRights')}</b>
+          <select className="field" value={language} onChange={e => setLanguage(e.target.value)} aria-label={tr('se.langAria')}>
             {Object.entries(meta.data!.languages).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <select className="field" value={copyright} onChange={e => setCopyright(e.target.value)} aria-label="Droits d’auteur">
+          <select className="field" value={copyright} onChange={e => setCopyright(e.target.value)} aria-label={tr('se.rightsAria')}>
             {Object.entries(meta.data!.copyrights).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
 
-          <b className="label">Statut</b>
-          <div className="setting"><div>Public adulte (18+)<small>Signale les thèmes ou images pour adultes.</small></div><button type="button" className={'switch' + (mature ? ' on' : '')} onClick={() => setMature(!mature)} aria-label="Public adulte" /></div>
-          <div className="setting"><div>Série terminée<small>Sinon, elle apparaît « en cours ».</small></div><button type="button" className={'switch' + (completed ? ' on' : '')} onClick={() => setCompleted(!completed)} aria-label="Terminée" /></div>
-          <div className="setting"><div>{published ? 'Visible' : 'Brouillon'}<small>{published ? 'Visible par tous dès le premier chapitre publié.' : 'Visible par toi seul.'}</small></div><button type="button" className={'switch' + (published ? ' on' : '')} onClick={() => setPublished(!published)} aria-label="Visible" /></div>
+          <b className="label">{tr('se.status')}</b>
+          <div className="setting"><div>{tr('se.mature')}<small>{tr('se.matureHint')}</small></div><button type="button" className={'switch' + (mature ? ' on' : '')} onClick={() => setMature(!mature)} aria-label={tr('se.matureAria')} /></div>
+          <div className="setting"><div>{tr('se.completed')}<small>{tr('se.completedHint')}</small></div><button type="button" className={'switch' + (completed ? ' on' : '')} onClick={() => setCompleted(!completed)} aria-label={tr('se.completedAria')} /></div>
+          <div className="setting"><div>{published ? tr('se.visible') : tr('common.draft')}<small>{published ? tr('se.visibleHint') : tr('se.draftHint')}</small></div><button type="button" className={'switch' + (published ? ' on' : '')} onClick={() => setPublished(!published)} aria-label={tr('se.visibleAria')} /></div>
           {err && <p className="err">{err}</p>}
         </>
       )}

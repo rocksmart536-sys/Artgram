@@ -11,12 +11,14 @@ import { openFile } from '../lib/telegram'
 import { themeStyle } from '../lib/theme'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../lib/me'
+import { useT } from '../i18n'
 
 /** Page d'une série (manga ou livre) : couverture, chapitres, bibliothèque, commentaires. */
 export default function Series() {
   const { id } = useParams()
   const nav = useNavigate()
   const { me } = useMe()
+  const { t, tn } = useT()
   const { data: w, setData, error, loading } = useLoad(() => api.work(id!), [id])
   const [following, setFollowing] = useState<boolean | null>(null)
   const [newest, setNewest] = useState(false)
@@ -24,15 +26,15 @@ export default function Series() {
   const authorId = w && !w.is_mine ? w.user_id : null
   useEffect(() => { if (authorId) api.artist(authorId).then(a => setFollowing(a.is_following)).catch(() => {}) }, [authorId])
 
-  if (loading && !w) return <><PageHead title="Série" back /><p className="empty">Chargement…</p></>
-  if (error || !w) return <><PageHead title="Série" back /><div className="empty big"><h2>Introuvable</h2><p>{error}</p></div></>
+  if (loading && !w) return <><PageHead title={t('series.title')} back /><p className="empty">{t('common.loading')}</p></>
+  if (error || !w) return <><PageHead title={t('series.title')} back /><div className="empty big"><h2>{t('common.notFound')}</h2><p>{error}</p></div></>
 
   const patch = (p: Partial<typeof w>) => setData({ ...w, ...p })
   const like = () => api.likeWork(w.id).then(r => patch({ liked: r.liked, likes: r.count })).catch(e => setErr(e.message))
   const save = () => api.saveWork(w.id).then(r => patch({ saved: r.saved })).catch(e => setErr(e.message))
   const follow = () => api.follow(w.user_id).then(r => setFollowing(r.following)).catch(e => setErr(e.message))
   const remove = async () => {
-    if (!confirm('Supprimer définitivement cette série et tous ses chapitres ?')) return
+    if (!confirm(t('series.confirmDelete'))) return
     try { await api.deleteWork(w.id); nav('/studio', { replace: true }) } catch (e) { setErr((e as Error).message) }
   }
 
@@ -50,63 +52,63 @@ export default function Series() {
         <h2 style={{ color: w.theme.accent }}>{w.title}</h2>
         <div className="row wchips" style={{ justifyContent: 'center' }}>
           {w.genre && <span className="chip chip-t">{w.genre}</span>}
-          <span className={'chip' + (w.is_completed ? ' ok' : '')}>{w.is_completed ? 'Terminé' : 'En cours'}</span>
+          <span className={'chip' + (w.is_completed ? ' ok' : '')}>{w.is_completed ? t('series.completed') : t('series.ongoing')}</span>
           {w.mature && <span className="chip warn">18+</span>}
-          {!w.is_published && <span className="chip">Brouillon</span>}
+          {!w.is_published && <span className="chip">{t('common.draft')}</span>}
         </div>
-        {w.tags.length > 0 && <div className="row wrap" style={{ justifyContent: 'center', gap: 6, marginTop: 8 }}>{w.tags.map(t => <Link key={t} to={`/lire?tag=${t}`} className="tag">#{t}</Link>)}</div>}
+        {w.tags.length > 0 && <div className="row wrap" style={{ justifyContent: 'center', gap: 6, marginTop: 8 }}>{w.tags.map(tag => <Link key={tag} to={`/lire?tag=${tag}`} className="tag">#{tag}</Link>)}</div>}
         <div className="stats stats-in">
-          <div><b>{published.length}</b><small>Chapitres</small></div>
-          <div><b>{num(w.reads)}</b><small>Lectures</small></div>
-          <div><b>{num(w.likes)}</b><small>Likes</small></div>
+          <div><b>{published.length}</b><small>{t('series.chapters')}</small></div>
+          <div><b>{num(w.reads)}</b><small>{t('series.reads')}</small></div>
+          <div><b>{num(w.likes)}</b><small>{t('series.likes')}</small></div>
         </div>
       </div>
 
       <div className="row pad wrap">
-        {start && <Link to={`/serie/${w.id}/lire/${start}`} className="btn">{resume ? `Continuer · ch. ${resume.position}` : 'Commencer à lire'}</Link>}
-        <button className={'btn' + (w.saved ? ' ghost' : ' dark')} onClick={save}>{w.saved ? '★ Dans ma bibliothèque' : '☆ Bibliothèque'}</button>
-        <button className={'icon' + (w.liked ? ' liked' : '')} onClick={like} aria-label="J’aime">♥</button><small>{num(w.likes)}</small>
+        {start && <Link to={`/serie/${w.id}/lire/${start}`} className="btn">{resume ? t('series.continue', { n: resume.position }) : t('home.start')}</Link>}
+        <button className={'btn' + (w.saved ? ' ghost' : ' dark')} onClick={save}>{w.saved ? t('series.inLibrary') : t('series.addLibrary')}</button>
+        <button className={'icon' + (w.liked ? ' liked' : '')} onClick={like} aria-label={t('common.like')}>♥</button><small>{num(w.likes)}</small>
       </div>
-      {!w.saved && !w.is_mine && published.length > 0 && <small className="muted pad block">Ajoute la série à ta bibliothèque pour être prévenu de chaque nouveau chapitre.</small>}
+      {!w.saved && !w.is_mine && published.length > 0 && <small className="muted pad block">{t('series.libHint')}</small>}
 
       {w.synopsis && <p className="pad synopsis">{w.synopsis}</p>}
       {w.files.length > 0 && (
         <div className="row pad wrap">
-          {w.files.map(f => <button key={f.id} className="btn dark" onClick={() => openFile(f.url, f.format !== 'pdf')}>{f.format === 'pdf' ? 'Lire le PDF' : `Télécharger ${f.format.toUpperCase()}`} <small>({mb(f.size)})</small></button>)}
+          {w.files.map(f => <button key={f.id} className="btn dark" onClick={() => openFile(f.url, f.format !== 'pdf')}>{f.format === 'pdf' ? t('series.readPdf') : t('series.download', { f: f.format.toUpperCase() })} <small>({mb(f.size)})</small></button>)}
         </div>
       )}
 
       <section>
         <div className="row between pad">
-          <b>{w.chapters.length} chapitre{w.chapters.length > 1 ? 's' : ''}</b>
-          {w.chapters.length > 1 && <button className="link" onClick={() => setNewest(!newest)}>{newest ? 'Du premier au dernier' : 'Du dernier au premier'}</button>}
+          <b>{tn('series.chapterCount', w.chapters.length)}</b>
+          {w.chapters.length > 1 && <button className="link" onClick={() => setNewest(!newest)}>{newest ? t('series.oldestFirst') : t('series.newestFirst')}</button>}
         </div>
         {ordered.map(c => (
           <div key={c.id} className="card chap">
             {w.kind === 'manga' ? (c.thumb_url ? <img className="chap-thumb" src={c.thumb_url} alt="" loading="lazy" /> : <div className="chap-thumb" />) : <span className="chap-n">{c.position}</span>}
             <Link to={c.is_published || w.is_mine ? `/serie/${w.id}/lire/${c.id}` : '#'} className="grow">
-              <small className="muted">Chapitre {c.position}</small><b className="block">{c.title}</b>
+              <small className="muted">{t('home.chapter', { n: c.position })}</small><b className="block">{c.title}</b>
               <small className="muted">
-                {c.is_published ? `${c.published_at ? timeAgo(c.published_at) : ''} · 👁 ${num(c.views)} · ♥ ${num(c.likes)}${w.kind === 'book' && c.word_count ? ` · ${num(c.word_count)} mots` : ''}` : c.publish_at ? `Programmé ${releaseLabel(c.publish_at)}` : 'Brouillon'}
+                {c.is_published ? `${c.published_at ? timeAgo(c.published_at) : ''} · 👁 ${num(c.views)} · ♥ ${num(c.likes)}${w.kind === 'book' && c.word_count ? ` · ${t('series.words', { n: num(c.word_count) })}` : ''}` : c.publish_at ? t('series.scheduledAt', { when: releaseLabel(c.publish_at) }) : t('common.draft')}
               </small>
             </Link>
-            {!c.is_published && <span className={'chip' + (c.publish_at ? ' soon' : '')}>{c.publish_at ? 'Programmé' : 'Brouillon'}</span>}
+            {!c.is_published && <span className={'chip' + (c.publish_at ? ' soon' : '')}>{c.publish_at ? t('series.scheduled') : t('common.draft')}</span>}
           </div>
         ))}
-        {!w.chapters.length && <p className="muted pad">{w.is_mine ? 'Ajoute ton premier chapitre : les lecteurs seront prévenus à sa sortie.' : 'Aucun chapitre pour l’instant.'}</p>}
+        {!w.chapters.length && <p className="muted pad">{w.is_mine ? t('series.emptyMine') : t('series.empty')}</p>}
       </section>
 
       {w.is_mine && (
         <div className="row pad wrap">
-          <Link to={`/studio/serie/${w.id}`} className="btn">Gérer la série</Link>
-          <Link to={`/studio/serie/${w.id}/chapitre/nouveau`} className="btn dark">+ Chapitre</Link>
-          <button className="btn danger" onClick={remove}>Supprimer</button>
+          <Link to={`/studio/serie/${w.id}`} className="btn">{t('series.manage')}</Link>
+          <Link to={`/studio/serie/${w.id}/chapitre/nouveau`} className="btn dark">{t('series.addChapter')}</Link>
+          <button className="btn danger" onClick={remove}>{t('common.delete')}</button>
         </div>
       )}
 
       <div className="row between pad">
         <Link to={`/artiste/${w.user_id}`} className="row"><Avatar src={w.author_avatar} name={w.author_name} /><div><b>{w.author_name}</b><small className="muted block">{timeAgo(w.created_at)}</small></div></Link>
-        {!w.is_mine && me && <button className={'btn' + (following ? ' ghost' : '')} onClick={follow}>{following ? 'Abonné' : 'Suivre'}</button>}
+        {!w.is_mine && me && <button className={'btn' + (following ? ' ghost' : '')} onClick={follow}>{following ? t('common.following') : t('common.follow')}</button>}
       </div>
       {err && <p className="err">{err}</p>}
       <Comments workId={w.id} ownerId={w.user_id} meId={me?.id ?? null} onCount={n => patch({ comments: n })} />

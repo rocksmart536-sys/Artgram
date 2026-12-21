@@ -5,6 +5,7 @@ import { clearNotifs, markAllRead, markRead, refreshNotifs, useNotifs } from '..
 import { usePanels } from '../lib/panels'
 import { haptic } from '../lib/telegram'
 import { timeAgo } from '../lib/format'
+import { useT } from '../i18n'
 import { BackArrow, BellIcon, BookIcon, CommentIcon, HeartIcon, PenIcon, PersonPlusIcon, PlayIcon } from './Icons'
 
 const ICON: Record<Notif['kind'], ReactNode> = {
@@ -13,6 +14,7 @@ const ICON: Record<Notif['kind'], ReactNode> = {
 }
 
 export default function NotificationsPanel({ onClose }: { onClose: () => void }) {
+  const { t } = useT()
   const { list, unread } = useNotifs()
   const { open } = usePanels()
   const nav = useNavigate()
@@ -26,18 +28,18 @@ export default function NotificationsPanel({ onClose }: { onClose: () => void })
   }
 
   return (
-    <div className="pn" role="dialog" aria-modal="true" aria-label="Notifications">
+    <div className="pn" role="dialog" aria-modal="true" aria-label={t('pn.title')}>
       <header className="pn-head">
-        <button className="pn-icon" onClick={onClose} aria-label="Retour"><BackArrow /></button>
-        <h1>Notifications</h1>
-        {unread > 0 && <button className="pn-link" onClick={markAllRead}>Tout lire</button>}
+        <button className="pn-icon" onClick={onClose} aria-label={t('common.back')}><BackArrow /></button>
+        <h1>{t('pn.title')}</h1>
+        {unread > 0 && <button className="pn-link" onClick={markAllRead}>{t('pn.readAll')}</button>}
       </header>
       <div className="pn-scroll">
         {list.length === 0 ? (
           <div className="pn-empty">
             <span className="ch-orb" aria-hidden="true"><BellIcon size={34} /></span>
-            <h2>Rien pour l’instant</h2>
-            <p className="muted">Quand un auteur que tu suis publie un chapitre, ou quand quelqu’un aime ou commente tes œuvres, ça apparaît ici.</p>
+            <h2>{t('pn.emptyTitle')}</h2>
+            <p className="muted">{t('pn.emptyText')}</p>
           </div>
         ) : (
           <ul className="pn-list">
@@ -46,15 +48,15 @@ export default function NotificationsPanel({ onClose }: { onClose: () => void })
                 <button className={`pn-item ${n.read ? '' : 'unread'}`} onClick={() => go(n)}>
                   <span className="pn-kind" aria-hidden="true">{ICON[n.kind]}</span>
                   <span className="pn-text"><strong>{n.title}</strong>{n.body && <span>{n.body}</span>}<em>{timeAgo(n.createdAt)}</em></span>
-                  {!n.read && <span className="pn-dot" aria-label="Non lue" />}
+                  {!n.read && <span className="pn-dot" aria-label={t('pn.unread')} />}
                 </button>
               </li>
             ))}
           </ul>
         )}
         <div className="pn-foot">
-          {list.length > 0 && <button className="pn-link" onClick={clearNotifs}>Effacer tout</button>}
-          <button className="pn-link" onClick={() => open('settings')}>Réglages des notifications</button>
+          {list.length > 0 && <button className="pn-link" onClick={clearNotifs}>{t('pn.clear')}</button>}
+          <button className="pn-link" onClick={() => open('settings')}>{t('pn.settings')}</button>
         </div>
       </div>
     </div>

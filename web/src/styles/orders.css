@@ -1,0 +1,106 @@
+/* Commandes personnalisées (Telegram Stars). Mêmes jetons et composants que le reste d'Artgram (tokens.css). */
+.od-price { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--citron); white-space: nowrap; }
+.od-price.big { font-size: 18px; }
+.chip.bad { background: rgba(240, 99, 122, .14); color: var(--danger); }
+.od-note { margin: 4px 0 14px; padding: 14px 16px; border-radius: var(--radius); background: var(--accent-soft); box-shadow: inset 0 0 0 1px rgba(165, 151, 255, .25); font-size: 14px; }
+.od-note p { margin: 6px 0 0; color: var(--sec); font-size: 13px; line-height: 1.5; }
+.od-note.preview { background: rgba(232, 200, 114, .12); box-shadow: inset 0 0 0 1px rgba(232, 200, 114, .35); color: var(--citron); font-weight: 600; }
+
+/* Liste */
+.od-card { display: flex; align-items: center; gap: 12px; }
+.od-card .avatar { width: 44px; }
+.od-main { display: grid; gap: 2px; min-width: 0; }
+.od-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+/* Avancement */
+.od-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 14px 0 12px; padding: 0; list-style: none; counter-reset: s; }
+.od-flow li { position: relative; display: grid; justify-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-align: center; color: var(--sec); }
+.od-flow li::before { content: ''; position: absolute; top: 13px; left: calc(-50% + 14px); right: calc(50% + 14px); height: 2px; background: var(--surface-3); }
+.od-flow li:first-child::before { display: none; }
+.od-flow li.past::before, .od-flow li.now::before { background: var(--accent); }
+.od-flow i { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-3); font-style: normal; font-size: 12px; font-weight: 800; color: var(--sec); }
+.od-flow li.past i { background: var(--accent); color: var(--on-accent); }
+.od-flow li.now i { background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.od-flow li.now, .od-flow li.past { color: var(--text); }
+
+/* Détail */
+.od-top { display: grid; gap: 8px; margin: 4px 0 2px; }
+.od-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 20px; }
+.od-who { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.od-body { display: grid; gap: 6px; }
+.od-h { margin: 6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sec); }
+.od-text, .od-qa p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.od-qa p { margin-top: 2px; }
+.od-actions { display: grid; gap: 12px; margin: 6px 0 12px; }
+.od-state { margin: 0; padding: 12px 14px; border-radius: var(--radius); background: var(--card); color: var(--sec); font-size: 14px; line-height: 1.5; }
+.od-ok { margin: 0; padding: 12px 14px; border-radius: var(--radius); background: rgba(95, 211, 160, .12); color: var(--success); font-weight: 600; font-size: 14px; }
+.od-panel { display: grid; gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--card); }
+.od-panel .st-label { margin: 0; }
+.od-hint { margin: 0; font-size: 12.5px; line-height: 1.5; }
+.od-pay { display: grid; gap: 8px; }
+.od-cancel { justify-self: center; color: var(--danger); }
+.od-file { display: grid; place-items: center; min-height: 48px; padding: 0 14px; border: 1.5px dashed var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 600; text-align: center; color: var(--accent); }
+
+/* Formulaire de commande */
+.od-sheet { max-width: 520px; }
+.od-sheet .st-label { margin: 14px 0 6px; }
+.od-sheet .st-btn { margin-top: 14px; }
+.od-sheet .st-actions .st-btn { margin-top: 0; }
+.od-intro { margin: 0; padding: 12px 14px; border-radius: var(--radius); background: var(--st-surface); font-size: 13.5px; line-height: 1.5; color: var(--sec); white-space: pre-wrap; }
+.od-kinds { display: grid; gap: 8px; }
+.od-kind { display: grid; gap: 3px; width: 100%; padding: 12px 14px; text-align: left; border-radius: 14px; background: var(--st-surface); border: 1.5px solid transparent; transition: border-color .15s, background .15s; }
+.od-kind.on { border-color: var(--brand); background: var(--accent-soft); }
+.od-kind-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.od-refs { display: flex; flex-wrap: wrap; gap: 8px; }
+.od-ref { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.od-ref img { width: 100%; height: 100%; object-fit: cover; }
+.od-ref button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, .6); font-size: 12px; color: #fff; }
+.od-ref.add { border: 1.5px dashed var(--line-strong); font-size: 12px; font-weight: 600; text-align: center; padding: 6px; color: var(--accent); cursor: pointer; background: transparent; }
+.od-recap { display: grid; gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--st-surface); }
+.od-recap-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.od-recap-row.col { flex-direction: column; align-items: stretch; gap: 2px; }
+.od-recap-row p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.od-recap-row.total { padding-top: 10px; border-top: 1px solid var(--line); font-size: 17px; }
+
+/* Réglages artiste */
+.od-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.od-set:disabled { opacity: .55; }
+.od-edit { display: grid; gap: 8px; }
+.od-edit .field { margin: 0; }
+.od-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; color: var(--sec); }
+.od-edit-row label { display: grid; gap: 4px; }
+.od-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.od-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.od-remove { justify-self: start; color: var(--danger); font-size: 13px; }
+.od-set .setting { width: 100%; text-align: left; }
+.od-refs-set { margin-top: 18px; }
+.od-set .btn.sm { margin: 4px 0 8px; }
+
+/* ───── Commentaires : réponses et likes ───── */
+.cm { display: flex; gap: 10px; align-items: flex-start; }
+.cm-main { min-width: 0; }
+.cm-head { display: flex; align-items: baseline; gap: 6px; }
+.cm-acts { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.cm-act { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--sec); transition: color .12s, transform .12s; }
+.cm-act:active { transform: scale(.94); }
+.cm-act.on { color: var(--rose); }
+.cm-act.off { opacity: .45; }
+.cm-n { font-variant-numeric: tabular-nums; }
+.cm-del { margin-left: auto; font-weight: 400; }
+.cm-toggle { margin-top: 2px; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--accent); }
+.cm-thread { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--line); }
+.cm-reply { padding: 6px 0; }
+.cm-replying { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; margin-top: 6px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 13px; }
+.cm-soon, .pa-toast { margin: 6px 0; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--card); font-size: 13px; color: var(--sec); }
+.pa-toast { color: var(--text); }
+.pa-repost.on { color: var(--success); }
+.pa-repost.off { opacity: .45; }
+.pa-meta { margin: 0 4px 4px; font-size: 12px; }
+
+/* ───── Traduction des textes littéraires ───── */
+.tl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; }
+.tl-panel { display: grid; gap: 10px; margin: 0 0 12px; padding: 12px; border-radius: var(--radius); background: var(--card); color: var(--text); }
+.tl-pick { display: grid; gap: 6px; font-size: 13px; color: var(--sec); }
+.tl-pick .field { margin: 0; height: 44px; }
+.tl-progress { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.tl-notice { margin: 0 0 10px; font-size: 12px; line-height: 1.5; }

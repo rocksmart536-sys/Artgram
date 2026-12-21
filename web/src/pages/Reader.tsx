@@ -8,9 +8,12 @@ import { useSettings } from '../lib/settings'
 import { themeStyle } from '../lib/theme'
 import { useLoad } from '../lib/useLoad'
 import { num } from '../lib/format'
+import { useT } from '../i18n'
+import Translatable from '../components/Translatable'
 
 /** Lecteur de chapitre : pages de manga en défilement vertical, ou texte d'un livre avec le thème de l'auteur. */
 export default function Reader() {
+  const { t } = useT()
   const { id, cid } = useParams()
   const nav = useNavigate()
   const [s, set] = useSettings()
@@ -24,31 +27,31 @@ export default function Reader() {
   }, [ch, work])
   useEffect(() => { if (ch && !work) api.work(ch.work.id).then(w => setWork({ cover: w.cover_url })).catch(() => setWork({ cover: null })) }, [ch, work])
 
-  if (loading && !ch) return <p className="empty">Chargement…</p>
-  if (error || !ch) return <div className="empty big"><h2>Chapitre introuvable</h2><p>{error}</p><Link className="btn" to={`/serie/${id}`}>Retour à la série</Link></div>
+  if (loading && !ch) return <p className="empty">{t('common.loading')}</p>
+  if (error || !ch) return <div className="empty big"><h2>{t('reader.notFound')}</h2><p>{error}</p><Link className="btn" to={`/serie/${id}`}>{t('reader.toSeries')}</Link></div>
 
   const manga = ch.work.kind === 'manga'
   const like = () => api.likeChapter(ch.id).then(r => setData({ ...ch, liked: r.liked, likes: r.count })).catch(() => {})
   const bar = (
     <header className="reader-bar">
-      <button className="icon" aria-label="Retour" onClick={() => nav(`/serie/${ch.work.id}`)}>‹</button>
-      <small className="grow ellipsis">{ch.work.title} · ch. {ch.position}</small>
-      {!manga && <><button className="icon" aria-label="Réduire le texte" onClick={() => set({ readerSize: Math.max(14, s.readerSize - 2) })}>A−</button>
-        <button className="icon" aria-label="Agrandir le texte" onClick={() => set({ readerSize: Math.min(30, s.readerSize + 2) })}>A+</button></>}
+      <button className="icon" aria-label={t('common.back')} onClick={() => nav(`/serie/${ch.work.id}`)}>‹</button>
+      <small className="grow ellipsis">{ch.work.title} · {t('home.chShort', { n: ch.position })}</small>
+      {!manga && <><button className="icon" aria-label={t('reader.smaller')} onClick={() => set({ readerSize: Math.max(14, s.readerSize - 2) })}>A−</button>
+        <button className="icon" aria-label={t('reader.larger')} onClick={() => set({ readerSize: Math.min(30, s.readerSize + 2) })}>A+</button></>}
     </header>
   )
   const finish = (
     <>
-      {ch.author_note && <p className="author-note"><b>Note de l’auteur</b><br />{ch.author_note}</p>}
+      {ch.author_note && <p className="author-note"><b>{t('reader.authorNote')}</b><br />{ch.author_note}</p>}
       <div className="row between reader-like">
-        <button className={'btn' + (ch.liked ? '' : ' dark')} onClick={like}>{ch.liked ? '♥ Aimé' : '♡ J’aime'} · {num(ch.likes)}</button>
+        <button className={'btn' + (ch.liked ? '' : ' dark')} onClick={like}>{ch.liked ? t('reader.liked') : t('reader.like')} · {num(ch.likes)}</button>
         <small style={{ opacity: .7 }}>👁 {num(ch.views)}</small>
       </div>
       <nav className="reader-nav">
-        {ch.prev_id ? <Link className="btn ghost" to={`/serie/${ch.work.id}/lire/${ch.prev_id}`}>‹ Précédent</Link> : <span />}
-        {ch.next_id ? <Link className="btn" to={`/serie/${ch.work.id}/lire/${ch.next_id}`}>Suivant ›</Link> : <Link className="btn" to={`/serie/${ch.work.id}`}>Fin · commentaires</Link>}
+        {ch.prev_id ? <Link className="btn ghost" to={`/serie/${ch.work.id}/lire/${ch.prev_id}`}>{t('reader.prev')}</Link> : <span />}
+        {ch.next_id ? <Link className="btn" to={`/serie/${ch.work.id}/lire/${ch.next_id}`}>{t('reader.next')}</Link> : <Link className="btn" to={`/serie/${ch.work.id}`}>{t('reader.end')}</Link>}
       </nav>
-      {!ch.next_id && <p className="muted reader-end">Le prochain chapitre n’est pas encore sorti. Mets la série en bibliothèque pour être prévenu.</p>}
+      {!ch.next_id && <p className="muted reader-end">{t('reader.noNext')}</p>}
     </>
   )
 
@@ -57,7 +60,7 @@ export default function Reader() {
       <div className="reader manga" ref={top}>
         {bar}
         <h2 className="manga-title">{ch.title}</h2>
-        {!ch.is_published && <p className="chip warn" style={{ margin: '0 16px 8px' }}>Brouillon : visible par vous seul</p>}
+        {!ch.is_published && <p className="chip warn" style={{ margin: '0 16px 8px' }}>{t('reader.draftNote')}</p>}
         <MangaPages pages={ch.pages} mode={s.mangaMode} fit={s.mangaFit} end={<div className="manga-end">{finish}</div>} />
       </div>
     )
@@ -65,9 +68,9 @@ export default function Reader() {
   return (
     <div className="reader" style={themeStyle(ch.work.theme)}>
       {bar}
-      <small style={{ opacity: 0.7 }}>Chapitre {ch.position}</small>
+      <small style={{ opacity: 0.7 }}>{t('home.chapter', { n: ch.position })}</small>
       <h2 style={{ color: ch.work.theme.accent }}>{ch.title}</h2>
-      {ch.content ? <RichText text={ch.content} fontSize={s.readerSize} /> : <p>Ce chapitre est vide.</p>}
+      {ch.content ? <Translatable id={`chapter-${ch.id}`} text={ch.content}>{shown => <RichText text={shown} fontSize={s.readerSize} />}</Translatable> : <p>{t('reader.empty')}</p>}
       {finish}
     </div>
   )

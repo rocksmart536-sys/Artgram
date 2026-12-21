@@ -47,6 +47,7 @@
 
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --nav-height: 64px;
+  --topbar-h: calc(58px + env(safe-area-inset-top, 0px)); /* hauteur de la barre du haut (fixe en haut) */
   --content-max: 960px;
   --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Playfair Display", Georgia, serif;

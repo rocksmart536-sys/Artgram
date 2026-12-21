@@ -6,6 +6,9 @@ type TgWebApp = {
   expand(): void
   openLink?(url: string): void
   openTelegramLink?(url: string): void
+  downloadFile?(params: { url: string; file_name: string }, callback?: (accepted: boolean) => void): void
+  initDataUnsafe?: { user?: { language_code?: string } }
+  openInvoice?(url: string, callback?: (status: 'paid' | 'cancelled' | 'failed' | 'pending') => void): void
   setHeaderColor?(color: string): void
   setBackgroundColor?(color: string): void
   HapticFeedback?: {
@@ -22,8 +25,8 @@ export function initTelegram() {
   const w = tg()
   w?.ready()
   w?.expand()
-  w?.setHeaderColor?.('#0b0a14')
-  w?.setBackgroundColor?.('#0b0a14')
+  w?.setHeaderColor?.('#0e0e12')
+  w?.setBackgroundColor?.('#0e0e12')
 }
 
 export const haptic = () => { if (hapticsEnabled()) tg()?.HapticFeedback?.impactOccurred('light') }

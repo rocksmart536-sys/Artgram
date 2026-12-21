@@ -1,5 +1,6 @@
 // Client de l'API Artgram. L'authentification passe par Telegram.WebApp.initData (header x-init-data).
 import './lib/telegram'
+import { t } from './i18n'
 
 export type Theme = { bg: string; bg2?: string; fg: string; accent: string; font: string; align: 'left' | 'center' | 'right'; preset?: string }
 /** manga et book = séries à chapitres (page Lire) ; poem et text = pièces uniques (page Hub). */
@@ -16,7 +17,9 @@ export type Artist = {
   posts_count: number; series_count: number; oneshots_count: number; tutorials_count: number
   followers: number; following: number; is_following: boolean
 }
+/** `views`, `reposts` et `reposted` n'existent que quand le serveur les fournit (voir lib/social.ts). */
 export type Post = {
+  views?: number; reposts?: number; reposted?: boolean
   id: number; user_id: number; title: string; caption: string; category: string | null; image_url: string; ratio: string; created_at: string
   artist_name: string; handle: string | null; avatar_url: string | null; likes: number; comments: number; liked: boolean; saved: boolean
 }
@@ -45,7 +48,8 @@ export type LatestChapter = {
   work_id: number; work_title: string; kind: Kind; genre: string | null; cover_url: string | null; theme: Theme
   author_id: number; author_name: string
 }
-export type Comment = { id: number; body: string; created_at: string; user_id: number; author_name: string; author_handle: string | null; author_avatar: string | null }
+/** `parent_id`, `likes` et `liked` n'existent que quand le serveur gère les réponses et les likes de commentaires. */
+export type Comment = { parent_id?: number | null; likes?: number; liked?: boolean; id: number; body: string; created_at: string; user_id: number; author_name: string; author_handle: string | null; author_avatar: string | null }
 export type Tutorial = {
   id: number; user_id: number; title: string; description: string; category: string | null; views: number; created_at: string
   thumb_url: string | null; video: { type: 'file'; url: string } | { type: 'youtube'; id: string | null }
@@ -73,11 +77,11 @@ function headers(json: boolean): Record<string, string> {
   return h
 }
 
-async function req<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export async function req<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const isForm = body instanceof FormData
   const res = await fetch('/api' + path, { method, headers: headers(!!body && !isForm), body: body ? (isForm ? body : JSON.stringify(body)) : undefined })
   const data = await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? 'Erreur réseau', data?.code)
+  if (!res.ok) throw new ApiError(res.status, data?.error ?? t('err.network'), data?.code)
   return data as T
 }
 
@@ -160,7 +164,7 @@ export const api = {
 
   // Fichiers (images, pages de manga, vidéos, documents)
   upload: (file: File, maxMb: number) => {
-    if (file.size > maxMb * 1024 * 1024) return Promise.reject(new ApiError(413, `Fichier trop lourd (max ${maxMb} Mo)`))
+    if (file.size > maxMb * 1024 * 1024) return Promise.reject(new ApiError(413, t('err.fileTooBig', { mb: maxMb })))
     const f = new FormData(); f.append('file', file)
     return req<Uploaded>('/files', 'POST', f)
   },

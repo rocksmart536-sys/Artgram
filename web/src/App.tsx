@@ -17,8 +17,17 @@ import SeriesEditor from './pages/studio/SeriesEditor'
 import ChapterEditor from './pages/studio/ChapterEditor'
 import SeriesManager from './pages/studio/SeriesManager'
 import NewTutorial from './pages/studio/NewTutorial'
+import OrdersStudio from './pages/studio/OrdersStudio'
+import Orders from './pages/Orders'
+import OrderDetail from './pages/OrderDetail'
 import { MeProvider } from './lib/me'
 import { PanelProvider } from './lib/panels'
+import { useT } from './i18n'
+
+function NotFound() {
+  const { t } = useT()
+  return <div className="empty big"><h2>{t('common.pageNotFound')}</h2></div>
+}
 
 export default function App() {
   return (
@@ -39,6 +48,9 @@ export default function App() {
             <Route path="/ecrit/:id" element={<OneShot />} />
             <Route path="/publication/:id" element={<Post />} />
             <Route path="/tuto/:id" element={<Tutorial />} />
+            {/* Commandes (Telegram Stars) */}
+            <Route path="/commandes" element={<Orders />} />
+            <Route path="/commande/:id" element={<OrderDetail />} />
             {/* Studio des auteurs */}
             <Route path="/studio" element={<Studio />} />
             <Route path="/studio/dessin" element={<NewPost />} />
@@ -50,7 +62,8 @@ export default function App() {
             <Route path="/studio/serie/:id/chapitre/nouveau" element={<ChapterEditor />} />
             <Route path="/studio/chapitre/:cid/modifier" element={<ChapterEditor />} />
             <Route path="/studio/tuto" element={<NewTutorial />} />
-            <Route path="*" element={<div className="empty big"><h2>Page introuvable</h2></div>} />
+            <Route path="/studio/commandes" element={<OrdersStudio />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </PanelProvider>

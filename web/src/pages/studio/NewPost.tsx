@@ -5,6 +5,7 @@ import Tabs from '../../components/Tabs'
 import PageHead from '../../components/PageHead'
 import AuthorGate from '../../components/AuthorGate'
 import { useLoad } from '../../lib/useLoad'
+import { useT } from '../../i18n'
 
 const MAX_MB = 10
 const FALLBACK_CATS = ['Illustration', 'Croquis', 'Manga', 'Digital', 'Tradi', 'Graffiti', 'Colorisation']
@@ -15,6 +16,7 @@ function ratioOf(img: HTMLImageElement) {
 }
 
 export default function NewPost() {
+  const { t } = useT()
   const nav = useNavigate()
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -28,7 +30,7 @@ export default function NewPost() {
   const [err, setErr] = useState('')
   const pick = (f?: File) => {
     if (!f) return
-    if (!f.type.startsWith('image/')) { setErr('Choisissez une image.'); return }
+    if (!f.type.startsWith('image/')) { setErr(t('drop.choose')); return }
     setErr('')
     if (preview) URL.revokeObjectURL(preview)
     const url = URL.createObjectURL(f)
@@ -47,15 +49,15 @@ export default function NewPost() {
     } catch (e) { setErr((e as Error).message); setBusy(false) }
   }
   return (
-    <AuthorGate sector="drawing" title="Nouveau dessin">
-      <PageHead title="Nouveau dessin" back right={<button className="btn" disabled={!file || !title.trim() || busy} onClick={publish}>{busy ? 'Envoi…' : 'Publier'}</button>} />
+    <AuthorGate sector="drawing" title={t('np.title')}>
+      <PageHead title={t('np.title')} back right={<button className="btn" disabled={!file || !title.trim() || busy} onClick={publish}>{busy ? t('np.sending') : t('common.publish')}</button>} />
       <label className="drop">
-        {preview ? <img src={preview} alt="Aperçu" /> : <><span className="plus">🖼</span><b>Ajouter une image</b><small className="muted">PNG, JPG ou WebP · {MAX_MB} Mo max</small></>}
+        {preview ? <img src={preview} alt={t('np.preview')} /> : <><span className="plus">🖼</span><b>{t('np.add')}</b><small className="muted">{t('np.formats', { mb: MAX_MB })}</small></>}
         <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={e => pick(e.target.files?.[0])} />
       </label>
-      <input className="field" placeholder="Titre" maxLength={120} value={title} onChange={e => setTitle(e.target.value)} />
-      <input className="field" placeholder="Ajoutez une légende" maxLength={2000} value={cap} onChange={e => setCap(e.target.value)} />
-      <p className="pad"><b>Catégorie</b></p>
+      <input className="field" placeholder={t('np.titlePh')} maxLength={120} value={title} onChange={e => setTitle(e.target.value)} />
+      <input className="field" placeholder={t('np.captionPh')} maxLength={2000} value={cap} onChange={e => setCap(e.target.value)} />
+      <p className="pad"><b>{t('np.category')}</b></p>
       <Tabs items={cats} value={cat} onChange={setCat} />
       {err && <p className="err">{err}</p>}
     </AuthorGate>

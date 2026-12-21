@@ -11,6 +11,7 @@ import RichEditor from '../../components/RichEditor'
 import { toLocalInput } from '../../lib/format'
 import { useLoad } from '../../lib/useLoad'
 import { useSettings } from '../../lib/settings'
+import { useT, localeOf } from '../../i18n'
 
 // ───────── Pages d'un manga : envoi, contrôle, ordre ─────────
 type PageItem = { key: string; id?: string; url: string; name: string; state: 'wait' | 'up' | 'ok' | 'err'; w?: number; h?: number; size?: number; error?: string; file?: File }
@@ -19,6 +20,7 @@ const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeri
 
 /** Chapitre. Création : /studio/serie/:id/chapitre/nouveau — modification : /studio/chapitre/:cid/modifier */
 export default function ChapterEditor() {
+  const { t, lang } = useT()
   const { id, cid } = useParams()
   const nav = useNavigate()
   const [s] = useSettings()
@@ -58,18 +60,18 @@ export default function ChapterEditor() {
   }, [existing.data])
   useEffect(() => {
     if (!cid && work.data && !loadedRef.current) {
-      setTitle(`Chapitre ${work.data.chapters.length + 1}`); loadedRef.current = true
+      setTitle(t('ce.defaultTitle', { n: work.data.chapters.length + 1 })); loadedRef.current = true
     }
   }, [cid, work.data])
 
   // Sauvegarde automatique sur l'appareil (texte des livres) : on ne perd jamais ce qu'on écrit
   useEffect(() => {
     if (!loadedRef.current || manga) return
-    const t = setTimeout(() => {
-      try { localStorage.setItem(draftKey, JSON.stringify({ title, content, note, at: Date.now() })); setSaved(new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })) } catch { /* stockage plein : ignoré */ }
+    const timer = setTimeout(() => {
+      try { localStorage.setItem(draftKey, JSON.stringify({ title, content, note, at: Date.now() })); setSaved(new Date().toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' })) } catch { /* stockage plein : ignoré */ }
     }, 1200)
-    return () => clearTimeout(t)
-  }, [title, content, note, manga, draftKey])
+    return () => clearTimeout(timer)
+  }, [title, content, note, manga, draftKey, lang])
   useEffect(() => {
     if (!work.data || manga) return
     try {
@@ -108,9 +110,9 @@ export default function ChapterEditor() {
   const failed = pages.some(p => p.state === 'err')
   const widths = [...new Set(pages.map(p => p.w).filter(Boolean))]
   const warnings: string[] = []
-  if (widths.length > 1) warnings.push('Les pages n’ont pas toutes la même largeur : l’affichage sera irrégulier sur téléphone.')
-  if (pages.some(p => p.w && p.w < 600)) warnings.push('Certaines pages sont petites (moins de 600 px de large) et seront floues.')
-  if (pages.some(p => (p.size ?? 0) > 5 * 1024 * 1024)) warnings.push('Certaines pages sont lourdes (plus de 5 Mo) : elles chargeront lentement.')
+  if (widths.length > 1) warnings.push(t('ce.warnWidth'))
+  if (pages.some(p => p.w && p.w < 600)) warnings.push(t('ce.warnSmall'))
+  if (pages.some(p => (p.size ?? 0) > 5 * 1024 * 1024)) warnings.push(t('ce.warnHeavy'))
 
   const ready = !!title.trim() && !busy && (manga ? pages.length > 0 && !uploading && !failed : mode === 'draft' || !!content.trim()) && (mode !== 'schedule' || !!at)
   const wasPublished = !!existing.data?.is_published
@@ -131,97 +133,97 @@ export default function ChapterEditor() {
     } catch (e) { setErr((e as Error).message); setBusy(false) }
   }
   const remove = async () => {
-    if (!cid || !confirm('Supprimer ce chapitre ? Cette action est définitive.')) return
+    if (!cid || !confirm(t('ce.confirmDelete'))) return
     try { await api.deleteChapter(cid); nav(`/studio/serie/${workId}`, { replace: true }) } catch (e) { setErr((e as Error).message) }
   }
 
   const loading = !meta.data || !work.data || (cid && !existing.data)
-  const label = mode === 'now' ? (cid && wasPublished ? 'Enregistrer' : 'Publier') : mode === 'schedule' ? 'Programmer' : 'Enregistrer'
+  const label = mode === 'now' ? (cid && wasPublished ? t('common.save') : t('common.publish')) : mode === 'schedule' ? t('ce.schedule') : t('common.save')
   return (
-    <AuthorGate sector="any" title="Chapitre">
-      {loading ? <><PageHead title="Chapitre" back /><p className="empty">{meta.error ?? work.error ?? existing.error ?? 'Chargement…'}</p></> : (
+    <AuthorGate sector="any" title={t('ce.page')}>
+      {loading ? <><PageHead title={t('ce.page')} back /><p className="empty">{meta.error ?? work.error ?? existing.error ?? t('common.loading')}</p></> : (
         <>
-          <PageHead title={cid ? 'Modifier le chapitre' : 'Nouveau chapitre'} back right={<button className="btn" disabled={!ready} onClick={save}>{busy ? '…' : label}</button>} />
-          <p className="crumb">{work.data!.title}{saved && !manga ? ` · brouillon enregistré à ${saved}` : ''}</p>
+          <PageHead title={cid ? t('ce.edit') : t('ce.new')} back right={<button className="btn" disabled={!ready} onClick={save}>{busy ? '…' : label}</button>} />
+          <p className="crumb">{saved && !manga ? t('ce.draftSaved', { title: work.data!.title, time: saved }) : work.data!.title}</p>
 
           {restored && (
             <div className="card notice">
-              <b>Un brouillon plus récent existe sur cet appareil.</b>
-              <div className="row wrap"><button className="btn sm" onClick={() => { setTitle(restored.title); setContent(restored.content); setNote(restored.note); setRestored(null) }}>Le restaurer</button>
-                <button className="btn sm ghost" onClick={() => { try { localStorage.removeItem(draftKey) } catch { /* ignoré */ } setRestored(null) }}>Ignorer</button></div>
+              <b>{t('ce.restoreTitle')}</b>
+              <div className="row wrap"><button className="btn sm" onClick={() => { setTitle(restored.title); setContent(restored.content); setNote(restored.note); setRestored(null) }}>{t('ce.restore')}</button>
+                <button className="btn sm ghost" onClick={() => { try { localStorage.removeItem(draftKey) } catch { /* ignoré */ } setRestored(null) }}>{t('ce.ignore')}</button></div>
             </div>
           )}
 
-          <input className="field title-field" placeholder="Titre du chapitre" maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
+          <input className="field title-field" placeholder={t('ce.titlePh')} maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
 
           {manga ? (
             <>
-              <div className="row between"><b className="label" style={{ margin: 0 }}>Pages <small>{pages.length} / {lim!.pages}</small></b>
-                <div className="row">{pages.length > 1 && <button className="link" onClick={sortByName}>Trier par nom</button>}
-                  {pages.length > 0 && <button className="link" onClick={() => setPreview(true)}>Aperçu lecteur</button>}</div></div>
-              <p className="hint">Largeur conseillée : 800 px. {lim!.imageMb} Mo maximum par page. Les pages sont triées par nom de fichier (1, 2, 10…) ; tu peux ensuite les déplacer.</p>
+              <div className="row between"><b className="label" style={{ margin: 0 }}>{t('ce.pages')} <small>{pages.length} / {lim!.pages}</small></b>
+                <div className="row">{pages.length > 1 && <button className="link" onClick={sortByName}>{t('ce.sort')}</button>}
+                  {pages.length > 0 && <button className="link" onClick={() => setPreview(true)}>{t('ce.readerPreview')}</button>}</div></div>
+              <p className="hint">{t('ce.pagesHint', { mb: lim!.imageMb })}</p>
               <div className="page-grid">
                 {pages.map((p, i) => (
                   <div key={p.key} className={'page-tile ' + p.state}>
-                    <img src={p.url} alt={`Page ${i + 1}`} />
+                    <img src={p.url} alt={t('manga.page', { n: i + 1 })} />
                     <span className="page-n">{i + 1}</span>
-                    {p.state !== 'ok' && <div className="page-state">{p.state === 'err' ? <><small>{p.error ?? 'Échec'}</small><button className="btn sm" onClick={() => void upload(p)}>Réessayer</button></> : <small>{p.state === 'up' ? 'Envoi…' : 'En attente'}</small>}</div>}
+                    {p.state !== 'ok' && <div className="page-state">{p.state === 'err' ? <><small>{p.error ?? t('ce.failed')}</small><button className="btn sm" onClick={() => void upload(p)}>{t('common.retry')}</button></> : <small>{p.state === 'up' ? t('ce.sending') : t('ce.waiting')}</small>}</div>}
                     {p.state === 'ok' && p.w && <span className="page-dim">{p.w}×{p.h}</span>}
                     <div className="page-acts">
-                      <button type="button" aria-label="Avancer" disabled={i === 0} onClick={() => move(i, -1)}>‹</button>
-                      <button type="button" aria-label="Retirer" onClick={() => setPages(pp => pp.filter(x => x.key !== p.key))}>✕</button>
-                      <button type="button" aria-label="Reculer" disabled={i === pages.length - 1} onClick={() => move(i, 1)}>›</button>
+                      <button type="button" aria-label={t('ce.forward')} disabled={i === 0} onClick={() => move(i, -1)}>‹</button>
+                      <button type="button" aria-label={t('nt.remove')} onClick={() => setPages(pp => pp.filter(x => x.key !== p.key))}>✕</button>
+                      <button type="button" aria-label={t('ce.back')} disabled={i === pages.length - 1} onClick={() => move(i, 1)}>›</button>
                     </div>
                   </div>
                 ))}
               </div>
               {pages.length < lim!.pages && (
                 <>
-                  <button type="button" className="btn dark wide" onClick={() => input.current?.click()}>{pages.length ? '+ Ajouter des pages' : '+ Choisir les pages du chapitre'}</button>
+                  <button type="button" className="btn dark wide" onClick={() => input.current?.click()}>{pages.length ? t('ce.addMore') : t('ce.addFirst')}</button>
                   <input ref={input} type="file" multiple hidden accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => { void addPages(e.target.files); e.target.value = '' }} />
                 </>
               )}
-              {uploading && <p className="hint">Envoi en cours : attends la fin avant de publier.</p>}
+              {uploading && <p className="hint">{t('ce.waitUpload')}</p>}
               {warnings.map(w => <p key={w} className="warn">⚠ {w}</p>)}
 
-              <b className="label">Miniature du chapitre <small>facultatif : sinon, la première page</small></b>
-              <ImageDrop value={thumb} onChange={setThumb} maxMb={lim!.imageMb} label="Choisir une miniature" short />
+              <b className="label">{t('ce.thumb')} <small>{t('ce.thumbHint')}</small></b>
+              <ImageDrop value={thumb} onChange={setThumb} maxMb={lim!.imageMb} label={t('ce.chooseThumb')} short />
             </>
           ) : (
             <>
               <RichEditor value={content} onChange={setContent} max={lim!.chapter} fontSize={s.readerSize} />
               <div className="row wrap import">
-                <label className="link">Importer un fichier texte (.txt)
+                <label className="link">{t('ce.import')}
                   <input type="file" hidden accept=".txt,text/plain" onChange={async e => {
                     const f = e.target.files?.[0]; e.target.value = ''
                     if (!f) return
-                    const t = await f.text()
-                    if (t.length > lim!.chapter) { setErr(`Fichier trop long (max ${lim!.chapter.toLocaleString('fr-FR')} caractères).`); return }
-                    if (!content.trim() || confirm('Remplacer le texte actuel par le contenu du fichier ?')) setContent(t)
+                    const txt = await f.text()
+                    if (txt.length > lim!.chapter) { setErr(t('ce.tooLong', { n: lim!.chapter.toLocaleString(localeOf(lang)) })); return }
+                    if (!content.trim() || confirm(t('ce.replace'))) setContent(txt)
                   }} /></label>
               </div>
             </>
           )}
 
-          <b className="label">Note de l’auteur <small>facultatif, affichée sous le chapitre</small></b>
-          <textarea className="area" placeholder="Un mot pour tes lecteurs : remerciements, prochaine sortie…" maxLength={1000} value={note} onChange={e => setNote(e.target.value)} />
+          <b className="label">{t('ce.note')} <small>{t('ce.noteHint')}</small></b>
+          <textarea className="area" placeholder={t('ce.notePh')} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} />
 
           <Publishing mode={mode} at={at} onMode={setMode} onAt={setAt} />
-          {wasPublished && mode === 'draft' && <p className="hint">Le chapitre sera retiré de la lecture jusqu’à sa republication.</p>}
+          {wasPublished && mode === 'draft' && <p className="hint">{t('ce.unpublishNote')}</p>}
           {err && <p className="err">{err}</p>}
-          {cid && <button className="btn danger wide" onClick={remove}>Supprimer ce chapitre</button>}
+          {cid && <button className="btn danger wide" onClick={remove}>{t('ce.deleteChapter')}</button>}
 
           {preview && (
             <Portal>
-              <div className="preview-back" role="dialog" aria-modal="true" aria-label="Aperçu lecteur">
+              <div className="preview-back" role="dialog" aria-modal="true" aria-label={t('ce.readerPreview')}>
                 <div className="preview-top">
-                  <button className="icon" aria-label="Fermer l’aperçu" onClick={() => setPreview(false)}>✕</button>
-                  <b>Aperçu lecteur</b>
-                  <div className="ed-modes"><button className={previewMode === 'scroll' ? 'on' : ''} onClick={() => setPreviewMode('scroll')}>Défilement</button><button className={previewMode === 'paged' ? 'on' : ''} onClick={() => setPreviewMode('paged')}>Page par page</button></div>
+                  <button className="icon" aria-label={t('ce.closePreview')} onClick={() => setPreview(false)}>✕</button>
+                  <b>{t('ce.readerPreview')}</b>
+                  <div className="ed-modes"><button className={previewMode === 'scroll' ? 'on' : ''} onClick={() => setPreviewMode('scroll')}>{t('st.reading.scroll')}</button><button className={previewMode === 'paged' ? 'on' : ''} onClick={() => setPreviewMode('paged')}>{t('st.reading.paged')}</button></div>
                 </div>
                 <div className="preview-phone">
-                  <h2 className="manga-title">{title || 'Sans titre'}</h2>
-                  <MangaPages pages={pages.map(p => p.url)} mode={previewMode} fit={s.mangaFit} end={note ? <p className="author-note"><b>Note de l’auteur</b><br />{note}</p> : <p className="muted reader-end">Fin du chapitre.</p>} />
+                  <h2 className="manga-title">{title || t('ce.untitled')}</h2>
+                  <MangaPages pages={pages.map(p => p.url)} mode={previewMode} fit={s.mangaFit} end={note ? <p className="author-note"><b>{t('reader.authorNote')}</b><br />{note}</p> : <p className="muted reader-end">{t('ce.endChapter')}</p>} />
                 </div>
               </div>
             </Portal>

@@ -1,27 +1,32 @@
 import type { Kind } from '../api'
+import { localeOf, t } from '../i18n'
 
-export const kindLabel: Record<Kind, string> = { poem: 'Poème', text: 'Texte', book: 'Livre', manga: 'Manga' }
+/** Libellé du type d'œuvre, dans la langue choisie (lu au moment de l'affichage). */
+export const kindLabel: Record<Kind, string> = {
+  get poem() { return t('kind.poem') }, get text() { return t('kind.text') }, get book() { return t('kind.book') }, get manga() { return t('kind.manga') },
+}
 export const isSeries = (k: Kind) => k === 'book' || k === 'manga'
-export const mb = (n: number) => (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' Mo'
-export const num = (n: number) => (n >= 10_000 ? Math.round(n / 1000) + ' k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + ' k' : String(n))
+const dec = (n: number) => (localeOf() === 'en-US' ? n.toFixed(1) : n.toFixed(1).replace('.', ','))
+export const mb = (n: number) => t('unit.mb', { n: dec(n / 1024 / 1024) })
+export const num = (n: number) => (n >= 10_000 ? t('unit.k', { n: Math.round(n / 1000) }) : n >= 1000 ? t('unit.k', { n: dec(n / 1000) }) : String(n))
 
 export function timeAgo(iso: string) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000
-  if (s < 60) return 'à l’instant'
-  if (s < 3600) return `il y a ${Math.floor(s / 60)} min`
-  if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`
-  if (s < 86400 * 7) return `il y a ${Math.floor(s / 86400)} j`
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+  if (s < 60) return t('time.now')
+  if (s < 3600) return t('time.min', { n: Math.floor(s / 60) })
+  if (s < 86400) return t('time.hour', { n: Math.floor(s / 3600) })
+  if (s < 86400 * 7) return t('time.day', { n: Math.floor(s / 86400) })
+  return new Date(iso).toLocaleDateString(localeOf(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** « demain à 18:00 », « le 14 déc. à 09:30 » : date de sortie d'un chapitre programmé. */
 export function releaseLabel(iso: string) {
   const d = new Date(iso)
-  const t = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const time = d.toLocaleTimeString(localeOf(), { hour: '2-digit', minute: '2-digit' })
   const days = Math.round((new Date(d.toDateString()).getTime() - new Date(new Date().toDateString()).getTime()) / 86400000)
-  if (days === 0) return `aujourd’hui à ${t}`
-  if (days === 1) return `demain à ${t}`
-  return `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à ${t}`
+  if (days === 0) return t('time.today', { t: time })
+  if (days === 1) return t('time.tomorrow', { t: time })
+  return t('time.onDate', { d: d.toLocaleDateString(localeOf(), { day: 'numeric', month: 'short' }), t: time })
 }
 
 /** Valeur d'un <input type="datetime-local"> (heure locale) pour une date. */

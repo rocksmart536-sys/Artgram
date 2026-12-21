@@ -6,9 +6,11 @@ import ImageDrop from '../../components/ImageDrop'
 import PageHead from '../../components/PageHead'
 import ThemePicker from '../../components/ThemePicker'
 import { useLoad } from '../../lib/useLoad'
+import { useT, localeOf } from '../../i18n'
 
 /** Poème ou texte (pièce unique du Hub). Création : /studio/ecrit — modification : /studio/ecrit/:id */
 export default function OneShotEditor() {
+  const { t: tr, lang } = useT()
   const { id } = useParams()
   const edit = !!id
   const nav = useNavigate()
@@ -24,7 +26,7 @@ export default function OneShotEditor() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
-  useEffect(() => { if (meta.data && !theme && !id) { const { key, label, ...t } = meta.data.presets[0]; setTheme({ ...t, preset: key }) } }, [meta.data, theme, id])
+  useEffect(() => { if (meta.data && !theme && !id) { const { key, label, ...rest } = meta.data.presets[0]; setTheme({ ...rest, preset: key }) } }, [meta.data, theme, id])
   useEffect(() => {
     const w = existing.data
     if (!w) return
@@ -46,24 +48,24 @@ export default function OneShotEditor() {
   }
 
   return (
-    <AuthorGate sector="writing" title={edit ? 'Modifier' : 'Poème ou texte'}>
-      {!ready ? <><PageHead title="Écrire" back /><p className="empty">{meta.error ?? existing.error ?? 'Chargement…'}</p></> : (
+    <AuthorGate sector="writing" title={edit ? tr('os.edit') : tr('os.pageTitle')}>
+      {!ready ? <><PageHead title={tr('os.write')} back /><p className="empty">{meta.error ?? existing.error ?? tr('common.loading')}</p></> : (
         <>
-          <PageHead title={edit ? 'Modifier' : 'Écrire'} back right={<button className="btn" disabled={!title.trim() || !content.trim() || busy} onClick={submit}>{busy ? '…' : edit ? 'Enregistrer' : published ? 'Publier' : 'Enregistrer'}</button>} />
+          <PageHead title={edit ? tr('os.edit') : tr('os.write')} back right={<button className="btn" disabled={!title.trim() || !content.trim() || busy} onClick={submit}>{busy ? '…' : edit ? tr('common.save') : published ? tr('common.publish') : tr('common.save')}</button>} />
           {!edit && (
             <div className="tabs">
-              {(['poem', 'text'] as const).map(k => <button key={k} type="button" className={'tab' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k === 'poem' ? 'Poème' : 'Texte'}</button>)}
+              {(['poem', 'text'] as const).map(k => <button key={k} type="button" className={'tab' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k === 'poem' ? tr('os.poem') : tr('os.text')}</button>)}
             </div>
           )}
-          <input className="field" placeholder="Titre" maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
-          <p className="pad"><b>Genre</b></p>
+          <input className="field" placeholder={tr('os.titlePh')} maxLength={lim!.title} value={title} onChange={e => setTitle(e.target.value)} />
+          <p className="pad"><b>{tr('os.genre')}</b></p>
           <div className="tabs">{meta.data!.genres.map(g => <button key={g} type="button" className={'tab' + (genre === g ? ' on' : '')} onClick={() => setGenre(genre === g ? null : g)}>{g}</button>)}</div>
-          <textarea className="area tall" placeholder={kind === 'poem' ? 'Écrivez votre poème…' : 'Écrivez votre texte…'} maxLength={max} value={content} onChange={e => setContent(e.target.value)} />
-          <small className="muted pad block">{content.length.toLocaleString('fr-FR')} / {max.toLocaleString('fr-FR')} caractères</small>
-          <p className="pad"><b>Image d’illustration</b> <small className="muted">(facultatif)</small></p>
-          <ImageDrop value={cover} onChange={setCover} maxMb={lim!.imageMb} label="Ajouter une image" short />
+          <textarea className="area tall" placeholder={kind === 'poem' ? tr('os.poemPh') : tr('os.textPh')} maxLength={max} value={content} onChange={e => setContent(e.target.value)} />
+          <small className="muted pad block">{tr('ed.chars', { n: content.length.toLocaleString(localeOf(lang)), max: max.toLocaleString(localeOf(lang)) })}</small>
+          <p className="pad"><b>{tr('os.cover')}</b> <small className="muted">{tr('nt.thumbOpt')}</small></p>
+          <ImageDrop value={cover} onChange={setCover} maxMb={lim!.imageMb} label={tr('os.addImage')} short />
           <ThemePicker meta={meta.data!} value={theme!} onChange={setTheme} title={title} sample={content} />
-          <div className="row between pad"><span>{published ? 'Publié sur le Hub' : 'Brouillon (visible par vous seul)'}</span><button type="button" className={'switch' + (published ? ' on' : '')} onClick={() => setPublished(!published)} aria-label="Publier" /></div>
+          <div className="row between pad"><span>{published ? tr('os.publishedHub') : tr('os.draftNote')}</span><button type="button" className={'switch' + (published ? ' on' : '')} onClick={() => setPublished(!published)} aria-label={tr('common.publish')} /></div>
           {err && <p className="err">{err}</p>}
         </>
       )}

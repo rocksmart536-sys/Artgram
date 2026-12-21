@@ -1,0 +1,32 @@
+/* ───── Fil d'actualité des dessins (page d'accueil) ─────
+   Une publication par bloc. Le dessin garde ses proportions : la zone prend le ratio réel de l'image
+   (vertical, horizontal ou carré) et l'image y est affichée en « contain », donc jamais rognée ni déformée. */
+.feed { display: grid; gap: 20px; width: 100%; max-width: 560px; margin: 0 auto; }
+.card.pf { padding: 0; margin: 0; display: block; position: relative; border-radius: var(--radius-lg); }
+a.card.pf:hover { background: var(--card); }
+.card.pf .row { margin: 0; }
+.pf-head { display: flex; align-items: center; gap: 8px; padding: 10px 6px 10px 12px; }
+.pf-user { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: inherit; }
+.pf-user .avatar { width: 38px; }
+.pf-who { display: grid; min-width: 0; line-height: 1.25; }
+.pf-who small { font-size: 12px; }
+.pf-menu-wrap { position: relative; flex: none; }
+.pf-menu-wrap .icon { font-size: 22px; letter-spacing: 1px; }
+.pf-menu { position: absolute; right: 0; top: 100%; z-index: 8; min-width: 210px; padding: 4px; border-radius: 12px; background: var(--surface-3); box-shadow: var(--shadow); border: 1px solid var(--line-strong); }
+.pf-menu a, .pf-menu button { display: block; width: 100%; padding: 12px 14px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.pf-menu a:hover, .pf-menu button:hover { background: var(--st-surface-hi); }
+.pf-menu .danger { color: var(--danger); }
+.pf-media { position: relative; display: block; width: 100%; max-height: min(80dvh, 760px); overflow: hidden; background: var(--surface); }
+.pf-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.pf-actions { display: flex; align-items: center; padding: 2px 4px; }
+.pf-actions .icon { min-width: 44px; }
+.pf-body { display: grid; gap: 4px; padding: 0 14px 14px; min-width: 0; overflow-wrap: anywhere; }
+.pf-body p { margin: 0; }
+.pf-likes { font-size: 14px; }
+.pf-cap { font-size: 14px; line-height: 1.45; white-space: pre-line; }
+.pf-cap.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pf-more { justify-self: start; padding: 2px 0; font-size: 13px; font-weight: 600; color: var(--sec); cursor: pointer; }
+.pf-comments { justify-self: start; padding: 4px 0; font-size: 14px; color: var(--sec); }
+.pf-meta { font-size: 12px; }
+.pf-toast { margin: 0 12px 12px; }
+@media (min-width: 900px) { .feed { gap: 28px; } }

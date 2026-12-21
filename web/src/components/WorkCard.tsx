@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import type { Work } from '../api'
 import { isSeries, kindLabel, num } from '../lib/format'
 import { themeStyle } from '../lib/theme'
+import { useT } from '../i18n'
 
 export function Cover({ work, className = '' }: { work: Pick<Work, 'title' | 'cover_url' | 'theme'>; className?: string }) {
   if (work.cover_url) return <img className={'cover ' + className} src={work.cover_url} alt="" loading="lazy" />
@@ -11,6 +12,7 @@ export function Cover({ work, className = '' }: { work: Pick<Work, 'title' | 'co
 
 /** Carte d'une série (manga ou livre) : couverture, chapitres, lectures, likes. */
 export function SeriesCard({ work, studio = false }: { work: Work; studio?: boolean }) {
+  const { t, tn } = useT()
   return (
     <Link to={`/serie/${work.id}`} className="card wcard book">
       <Cover work={work} />
@@ -18,16 +20,16 @@ export function SeriesCard({ work, studio = false }: { work: Work; studio?: bool
         <div className="row wchips">
           <span className="chip">{kindLabel[work.kind]}</span>
           {work.genre && <span className="chip">{work.genre}</span>}
-          {work.is_completed && <span className="chip ok">Terminé</span>}
+          {work.is_completed && <span className="chip ok">{t('series.completed')}</span>}
           {work.mature && <span className="chip warn">18+</span>}
-          {!work.is_published && <span className="chip">Brouillon</span>}
+          {!work.is_published && <span className="chip">{t('common.draft')}</span>}
         </div>
         <b className="wtitle">{work.title}</b>
-        <p className="wexcerpt muted">{work.excerpt || 'Pas de synopsis.'}</p>
+        <p className="wexcerpt muted">{work.excerpt || t('wc.noSynopsis')}</p>
         <small className="muted block">{work.author_name}</small>
         <small className="muted">
-          {work.chapters_count} chapitre{work.chapters_count > 1 ? 's' : ''} · 👁 {num(work.reads)} · ♥ {num(work.likes)}
-          {studio && work.chapters_count === 0 && ' · aucun chapitre publié'}
+          {tn('series.chapterCount', work.chapters_count)} · 👁 {num(work.reads)} · ♥ {num(work.likes)}
+          {studio && work.chapters_count === 0 && t('wc.noChapter')}
         </small>
       </div>
     </Link>
@@ -36,12 +38,13 @@ export function SeriesCard({ work, studio = false }: { work: Work; studio?: bool
 
 /** Carte d'un poème ou d'un texte (page Hub), dans les couleurs choisies par l'auteur. */
 export function OneShotCard({ work }: { work: Work }) {
+  const { t } = useT()
   return (
     <Link to={`/ecrit/${work.id}`} className="card wcard poem" style={themeStyle(work.theme) as CSSProperties}>
       <div className="row wchips">
         <span className="chip chip-t">{kindLabel[work.kind]}</span>
         {work.genre && <span className="chip chip-t">{work.genre}</span>}
-        {!work.is_published && <span className="chip chip-t">Brouillon</span>}
+        {!work.is_published && <span className="chip chip-t">{t('common.draft')}</span>}
       </div>
       <b className="wtitle" style={{ color: work.theme?.accent }}>{work.title}</b>
       <p className="wpoem">{work.excerpt}</p>
