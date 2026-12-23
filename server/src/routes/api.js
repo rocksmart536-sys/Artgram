@@ -9,6 +9,8 @@ import chapters, { workChapters } from './chapters.js'
 import tutorials from './tutorials.js'
 import notifications from './notifications.js'
 import support from './support.js'
+import translate from './translate.js'
+import { social, comments } from './social.js'
 
 const r = Router()
 r.use(auth)
@@ -24,5 +26,8 @@ r.use('/chapters', chapters)               // lecture, likes, modification des c
 r.use('/tutorials', tutorials)             // tutoriels vidéo (auteurs)
 r.use('/notifications', notifications)
 r.use('/support', support)
+r.use('/social', social)
+r.use('/comments', comments)         // likes de commentaires
+r.use('/translate', translate)
 
 export default r

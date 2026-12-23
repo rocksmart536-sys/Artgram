@@ -4,6 +4,7 @@ import { requireSector } from '../middleware/auth.js'
 import { wrap, HttpError, idParam, str, UUID_RE, likePattern, paging } from '../utils/http.js'
 import { IMAGE_MIMES, POST_CATEGORIES } from '../config/writing.js'
 import { toggle } from '../lib/interactions.js'
+import { listComments, addComment } from '../lib/comments.js'
 import { notify, announceToFollowers, short } from '../lib/notify.js'
 
 // Dessins et croquis : une image, des likes, des commentaires (page Hub).
@@ -17,7 +18,10 @@ const POST_COLS = `
   (SELECT count(*) FROM likes l WHERE l.post_id = p.id)::int AS likes,
   (SELECT count(*) FROM comments c WHERE c.post_id = p.id)::int AS comments,
   EXISTS (SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = $1) AS liked,
-  EXISTS (SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id = $1) AS saved`
+  EXISTS (SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id = $1) AS saved,
+  (SELECT count(*) FROM post_views v WHERE v.post_id = p.id)::int AS views,
+  (SELECT count(*) FROM reposts x WHERE x.post_id = p.id)::int AS reposts,
+  EXISTS (SELECT 1 FROM reposts x WHERE x.post_id = p.id AND x.user_id = $1) AS reposted`
 
 async function imageUrlFromFile(fileId, userId) {
   if (typeof fileId !== 'string' || !UUID_RE.test(fileId)) throw new HttpError(400, 'fichier invalide')
@@ -48,6 +52,9 @@ r.get('/', wrap(async (req, res) => {
 }))
 
 r.get('/:id', wrap(async (req, res) => {
+  await pool.query(
+    `INSERT INTO post_views (post_id, user_id) SELECT id, $2::bigint FROM posts WHERE id = $1 AND user_id <> $2::bigint ON CONFLICT DO NOTHING`,
+    [req.params.id, req.user.id])
   const { rows } = await pool.query(`SELECT ${POST_COLS} FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = $2`, [req.user.id, req.params.id])
   if (!rows[0]) throw new HttpError(404, 'introuvable')
   res.json(rows[0])
@@ -102,19 +109,17 @@ r.post('/:id/save', wrap(async (req, res) => {
   res.json({ saved: t.on, count: t.count })
 }))
 
-r.get('/:id/comments', wrap(async (req, res) => {
-  const { rows } = await pool.query(
-    `SELECT c.id, c.body, c.created_at, c.user_id, u.name AS author_name, u.handle AS author_handle, u.avatar_url AS author_avatar
-     FROM comments c JOIN users u ON u.id = c.user_id WHERE c.post_id=$1 ORDER BY c.created_at ASC LIMIT 200`, [req.params.id])
-  res.json(rows)
+r.post('/:id/repost', wrap(async (req, res) => {
+  await owner(req.params.id)
+  const t = await toggle('reposts', 'post_id', req.params.id, req.user.id)
+  res.json({ reposted: t.on, count: t.count })
 }))
+
+r.get('/:id/comments', wrap(async (req, res) => res.json(await listComments('post', req.params.id, req.user.id))))
 r.post('/:id/comments', wrap(async (req, res) => {
   const post = await owner(req.params.id)
-  const body = str(req.body?.body, { field: 'commentaire', min: 1, max: 1000 })
-  const { rows } = await pool.query('INSERT INTO comments (post_id,user_id,body) VALUES ($1,$2,$3) RETURNING id, body, created_at, user_id', [req.params.id, req.user.id, body])
-  await notify({ userId: post.user_id, actorId: req.user.id, kind: 'comment', link: `/publication/${req.params.id}`,
-    title: `${short(req.user.name, 40)} a commenté votre dessin`, body: short(body, 120), telegram: `💬 ${short(req.user.name, 40)} : ${short(body, 200)}`, label: 'Répondre' })
-  res.status(201).json({ ...rows[0], author_name: req.user.name, author_handle: req.user.handle, author_avatar: req.user.avatar_url })
+  res.status(201).json(await addComment('post', req.params.id, req.user, req.body, {
+    ownerId: post.user_id, link: `/publication/${req.params.id}`, title: `${short(req.user.name, 40)} a commenté votre dessin`, max: 1000 }))
 }))
 r.delete('/:id/comments/:cid', wrap(async (req, res) => {
   const del = await pool.query(

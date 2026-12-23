@@ -89,8 +89,6 @@ export default function SettingsScreen({ onClose }: { onClose: () => void }) {
             <Row title={t('st.account.type')} hint={me?.is_author ? t('st.account.hintAuthor') : t('st.account.hintReader')}><span className="st-val">{account}</span></Row>
             {me && !me.is_author && <Row title={t('st.account.becomeAuthor')} hint={t('st.account.becomeAuthorHint')} onClick={() => becomeAuthor()}><ChevronIcon /></Row>}
             {missing && <Row title={t('st.account.addSector')} hint={me!.author_drawing ? t('st.account.addWriting') : t('st.account.addDrawing')} onClick={() => becomeAuthor([me!.author_drawing ? 'writing' : 'drawing'])}><ChevronIcon /></Row>}
-            {me && <Row title={t('o.mine')} hint={t('o.mineHint')} onClick={() => go('/commandes')}><ChevronIcon /></Row>}
-            {me?.is_author && <Row title={t('o.title')} hint={t('o.studioHint')} onClick={() => go('/studio/commandes')}><ChevronIcon /></Row>}
             {me?.is_author && <Row title={t('st.account.studio')} hint={t('st.account.studioHint')} onClick={() => go('/studio')}><ChevronIcon /></Row>}
           </Section_>
 

@@ -9,7 +9,6 @@ import './styles/tokens.css'
 import './styles/app.css'
 import './styles/panels.css'
 import './styles/studio.css'
-import './styles/orders.css'
 import './styles/feed.css'
 
 applySettings()

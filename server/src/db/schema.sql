@@ -234,3 +234,33 @@ ALTER TABLE chapters ADD COLUMN IF NOT EXISTS thumb_file_id UUID REFERENCES file
 ALTER TABLE chapters ADD COLUMN IF NOT EXISTS word_count    INTEGER NOT NULL DEFAULT 0;
 UPDATE chapters SET word_count = COALESCE(array_length(regexp_split_to_array(trim(content), '\s+'), 1), 0)
   WHERE word_count = 0 AND length(trim(content)) > 0;
+
+-- ═══════════════ Social : réponses, likes de commentaires, republications, vues ═══════════════
+-- Les identifiants des commentaires d'écrits commencent à 10^12 : ainsi /api/comments/:id/like
+-- désigne un seul commentaire, qu'il vienne d'un dessin (comments) ou d'un écrit (work_comments).
+UPDATE work_comments SET id = id + 1000000000000 WHERE id < 1000000000000;
+SELECT setval(pg_get_serial_sequence('work_comments','id'), GREATEST((SELECT COALESCE(max(id),0) FROM work_comments), 1000000000000));
+ALTER TABLE comments      ADD COLUMN IF NOT EXISTS parent_id BIGINT REFERENCES comments(id) ON DELETE CASCADE;
+ALTER TABLE work_comments ADD COLUMN IF NOT EXISTS parent_id BIGINT REFERENCES work_comments(id) ON DELETE CASCADE;
+CREATE TABLE IF NOT EXISTS comment_likes (
+  user_id    BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  comment_id BIGINT REFERENCES comments(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, comment_id)
+);
+CREATE TABLE IF NOT EXISTS work_comment_likes (
+  user_id    BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  comment_id BIGINT REFERENCES work_comments(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, comment_id)
+);
+CREATE TABLE IF NOT EXISTS reposts (
+  user_id    BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  post_id    BIGINT REFERENCES posts(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, post_id)
+);
+-- Une vue par personne et par dessin
+CREATE TABLE IF NOT EXISTS post_views (
+  post_id BIGINT REFERENCES posts(id) ON DELETE CASCADE,
+  user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+  PRIMARY KEY (post_id, user_id)
+);
