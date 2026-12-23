@@ -7,6 +7,7 @@ import {
   LANGUAGES, COPYRIGHTS, MAX_TAGS, cleanTags,
 } from '../config/writing.js'
 import { toggle, PERSON } from '../lib/interactions.js'
+import { listComments, addComment } from '../lib/comments.js'
 import { notify, announceToFollowers, short } from '../lib/notify.js'
 
 // Contenus des deux secteurs :
@@ -260,19 +261,13 @@ r.post('/:id/save', wrap(async (req, res) => {
 // ─────────────── Commentaires ───────────────
 r.get('/:id/comments', wrap(async (req, res) => {
   await visibleWork(req.params.id, req.user.id)
-  const { rows } = await pool.query(
-    `SELECT c.id, c.body, c.created_at, c.user_id, u.name AS author_name, u.handle AS author_handle, u.avatar_url AS author_avatar
-     FROM work_comments c JOIN users u ON u.id = c.user_id WHERE c.work_id = $1 ORDER BY c.created_at ASC LIMIT 200`, [req.params.id])
-  res.json(rows)
+  res.json(await listComments('work', req.params.id, req.user.id))
 }))
 r.post('/:id/comments', wrap(async (req, res) => {
   const work = await visibleWork(req.params.id, req.user.id)
-  const body = str(req.body?.body, { field: 'commentaire', min: 1, max: LIMITS.comment })
-  const { rows } = await pool.query('INSERT INTO work_comments (work_id,user_id,body) VALUES ($1,$2,$3) RETURNING id, body, created_at, user_id', [req.params.id, req.user.id, body])
   const link = work.kind === 'poem' || work.kind === 'text' ? `/ecrit/${work.id}` : `/serie/${work.id}`
-  await notify({ userId: work.user_id, actorId: req.user.id, kind: 'comment', link,
-    title: `${short(req.user.name, 40)} a commenté « ${short(work.title, 50)} »`, body: short(body, 120), telegram: `💬 ${short(req.user.name, 40)} : ${short(body, 200)}`, label: 'Répondre' })
-  res.status(201).json({ ...rows[0], author_name: req.user.name, author_handle: req.user.handle, author_avatar: req.user.avatar_url })
+  res.status(201).json(await addComment('work', req.params.id, req.user, req.body, {
+    ownerId: work.user_id, link, title: `${short(req.user.name, 40)} a commenté « ${short(work.title, 50)} »`, max: LIMITS.comment }))
 }))
 r.delete('/:id/comments/:cid', wrap(async (req, res) => {
   const del = await pool.query(

@@ -55,8 +55,6 @@ export default function Studio() {
         <Link to="/studio/tuto" className="card choice"><span className="plus">🎓</span><div><b>{t('studio.tuto')}</b><small className="muted block">{t('studio.tutoHint')}</small></div></Link>
       </section>
       <section>
-        <h2 className="sec-h">{t('o.title')}</h2>
-        <Link to="/studio/commandes" className="card choice"><span className="plus">⭐</span><div><b>{t('o.title')}</b><small className="muted block">{t('o.studioHint')}</small></div></Link>
       </section>
       <section>
         <h2 className="sec-h">{t('studio.mySeries')}</h2>

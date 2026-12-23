@@ -11,8 +11,6 @@ import { num } from '../lib/format'
 import { useLoad } from '../lib/useLoad'
 import { useMe } from '../lib/me'
 import { usePanels } from '../lib/panels'
-import OrderSheet from '../components/OrderSheet'
-import { ordersApi, useOrdersAvailable, type OrderSettings } from '../lib/orders'
 import { useT, type Key } from '../i18n'
 
 // /profil = mon profil ; /artiste/:id = le profil d'un autre utilisateur.
@@ -29,18 +27,7 @@ export default function Profile() {
   const [followers, setFollowers] = useState(0)
   const [edit, setEdit] = useState(false)
   const { t } = useT()
-  // Commandes : le bouton n'apparaît que si le serveur gère les commandes ET que cet artiste les accepte
-  const ordersOn = useOrdersAvailable()
-  const [orderCfg, setOrderCfg] = useState<OrderSettings | null>(null)
-  const [ordering, setOrdering] = useState(false)
   useEffect(() => { if (a) { setFollow(a.is_following); setFollowers(a.followers) } }, [a])
-  useEffect(() => {
-    setOrderCfg(null)
-    if (ordersOn !== true || !a || own || !a.is_author) return
-    let live = true
-    ordersApi.artistSettings(a.id).then(c => { if (live && c?.enabled) setOrderCfg(c) })
-    return () => { live = false }
-  }, [ordersOn, a?.id, own, a?.is_author])
   const toggleFollow = () => { if (a) api.follow(a.id).then(x => { setFollow(x.following); setFollowers(x.followers) }).catch(() => {}) }
 
   const tabs = a ? [
@@ -78,12 +65,11 @@ export default function Profile() {
         {own
           ? <div className="row">{a.is_author ? <Link to="/studio" className="btn dark">{t('nav.studio')}</Link> : <button className="btn" onClick={() => becomeAuthor()}>{t('nav.becomeAuthor')}</button>}
               <button className="icon" onClick={() => setEdit(true)} aria-label={t('prof.edit')}>✎</button></div>
-          : <div className="row">{orderCfg && <button className="btn dark" onClick={() => setOrdering(true)}>{t('o.order')}</button>}<button className={'btn' + (follow ? ' ghost' : '')} onClick={toggleFollow}>{follow ? t('common.following') : t('common.follow')}</button></div>}
+          : <div className="row"><button className={'btn' + (follow ? ' ghost' : '')} onClick={toggleFollow}>{follow ? t('common.following') : t('common.follow')}</button></div>}
       </div>
       <div className="pad"><b>{a.name}</b><small className="muted block">{a.handle ?? ''}</small>
         <div className="row wchips" style={{ marginTop: 6 }}>
           {a.is_author ? roles.map(r => <span key={r} className="chip ok">{t('prof.authorOf', { r })}</span>) : <span className="chip">{t('prof.reader')}</span>}
-          {orderCfg && <span className="chip soon">⭐ {t('o.acceptsChip')}</span>}
         </div>
       </div>
       <div className="stats">
@@ -110,8 +96,7 @@ export default function Profile() {
       {current === 'library' && <>{library.data?.map(w => (w.kind === 'poem' || w.kind === 'text' ? <OneShotCard key={w.id} work={w} /> : <SeriesCard key={w.id} work={w} />))}
         {library.data && !library.data.length && <p className="empty">{t('prof.libEmpty')}</p>}</>}
       {current === 'favorites' && grid(favorites.data, t('prof.favEmpty'))}
-      {own && <div className="row pad wrap"><Link className="link" to="/commandes">{t('o.mine')}</Link><button className="link" onClick={() => open('settings')}>{t('prof.settings')}</button></div>}
-      {ordering && orderCfg && <OrderSheet artist={{ id: a.id, name: a.name }} settings={orderCfg} onClose={() => setOrdering(false)} />}
+      {own && <div className="row pad wrap"><button className="link" onClick={() => open('settings')}>{t('prof.settings')}</button></div>}
       {edit && me && <EditProfileSheet me={me} onClose={() => { setEdit(false); real.reload() }} />}
     </>
   )

@@ -71,3 +71,9 @@ cartes régulières, fond d'écran animé désactivé par défaut (réglable). L
 
 Nouveaux fichiers serveur : colonnes `tags, language, mature, copyright` (works) et `author_note, thumb_file_id, word_count` (chapters),
 route `PUT /api/works/:id/chapters/order`. La migration est idempotente.
+
+---
+# Backend : social et traduction
+- Réponses et likes de commentaires, republications (compteur), vues uniques.
+- Traduction DeepL si `DEEPL_API_KEY` est défini.
+- Les commandes et paiements ont été retirés pour le moment.
